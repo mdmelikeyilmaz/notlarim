@@ -248,10 +248,11 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 04:07',t:'notlarim deposunda Settings › Pages bölümüne gidin.- sayfa linkini ver'},
  {d:'29 Kasım 2026 · 04:11',t:'Halka hesabımın şifresini hatırlamıyorum'},
  {d:'29 Kasım 2026 · 04:19',t:'(Ekran görüntüsü: Şifremi unuttum ekranında “İşlem tamamlanamadı: Load failed” hatası)'},
- {d:'29 Kasım 2026 · 05:48',t:'Uygulamayı soldan sağa kaydırarak bir önceki sayfaya dönebileyim, geri tuşu gibi, sayfayı aşağı doğru çekerek yenileyebileyim'}
+ {d:'29 Kasım 2026 · 05:48',t:'Uygulamayı soldan sağa kaydırarak bir önceki sayfaya dönebileyim, geri tuşu gibi, sayfayı aşağı doğru çekerek yenileyebileyim'},
+ {d:'29 Kasım 2026 · 06:05',t:'Uygulama içinde ileri geri yaparken hızlı eklenen kutusunun çıkmasına gerek yok, uygulamaya ilk girerken direkt  çıkmasi önemli'}
 ];
 const GUIDE=`<div class="doc">
-<h2>Hızlı not</h2><p>Uygulama hızlı not kutusuyla açılır. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
+<h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
 <h2>Hızlı eklenenler</h2><p>Hızlı yazdığın her not burada ayrı bir kart olarak, tarihiyle durur. ➜ ile notu Kitaplar, Filmler gibi bir kategoriye taşıyabilirsin.</p>
 <h2>Kategoriler ve alt kategoriler</h2><p>Kategoriler kutucuk olarak görünür. Bir kategoriye girip <b>+ Alt kategori</b> ile içine yenisini açabilirsin (ör. Spor › Bacak günü). Sağ üstteki ⋯ menüsünden ad ve renk değiştirir, tamamlananları temizler ya da kategoriyi silersin.</p>
 <h2>Maddeler</h2><ul><li>Üstteki kutuya yazıp <b>Ekle</b>'ye bas.</li><li>Web adresi yazarsan tıklanabilir bağlantı olur.</li><li>Yuvarlak kutuya basınca madde tamamlandı olarak çizilir (okundu, izlendi).</li><li>↑ ↓ ile sırayı değiştir; egzersiz sırası için kullanışlı.</li><li>⋯ menüsünden düzenle, taşı ya da sil. Silince birkaç saniye <b>Geri al</b> görünür.</li></ul>
@@ -303,7 +304,6 @@ function render(){
 let depth=0;
 function open(id,fromHist){id=id||null;const same=id===cur&&!q;cur=id;q='';$('#q').value='';closeSide();render();window.scrollTo(0,0);
  if(!fromHist&&!same){depth++;try{history.pushState({cur:id,d:depth},'')}catch(e){}}}
-try{history.replaceState({cur:null,d:0},'')}catch(e){}
 function closeOverlays(){let c=false;if($('#dlg').classList.contains('show')){closeDlg();c=true}
  if($('#quick').classList.contains('show')){saveQuick();$('#quick').classList.remove('show');c=true}
  if($('#side').classList.contains('open')){closeSide();c=true}return c}
@@ -460,7 +460,12 @@ document.addEventListener('touchend',()=>{if(!g)return;const m=g.mode,dx=g.dx||0
  gReset()},{passive:true});
 document.addEventListener('touchcancel',()=>{g=null;gReset()},{passive:true});
 
-render();showQuick();
+// Hızlı not kutusu yalnızca uygulamaya ilk girişte açılır; yenileyince ya da sayfalar arasında gezerken açılmaz
+let fresh=true;try{fresh=!sessionStorage.getItem('notlarim-open');sessionStorage.setItem('notlarim-open','1')}catch(e){}
+const hs=history.state;
+if(!fresh&&hs&&'cur' in hs){cur=hs.cur&&(hs.cur.startsWith('p:')||cat(hs.cur))?hs.cur:null;depth=hs.d||0}
+else{try{history.replaceState({cur:null,d:0},'')}catch(e){}}
+render();if(fresh)showQuick();
 }
 </script>
 </body>
