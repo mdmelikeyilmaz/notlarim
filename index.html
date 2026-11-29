@@ -237,7 +237,8 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 03:59',t:'Notlarim adıyla bulabilirsin'},
  {d:'29 Kasım 2026 · 04:03',t:'Yaptım'},
  {d:'29 Kasım 2026 · 04:07',t:'notlarim deposunda Settings › Pages bölümüne gidin.- sayfa linkini ver'},
- {d:'29 Kasım 2026 · 04:11',t:'Halka hesabımın şifresini hatırlamıyorum'}
+ {d:'29 Kasım 2026 · 04:11',t:'Halka hesabımın şifresini hatırlamıyorum'},
+ {d:'29 Kasım 2026 · 04:19',t:'(Ekran görüntüsü: Şifremi unuttum ekranında “İşlem tamamlanamadı: Load failed” hatası)'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulama hızlı not kutusuyla açılır. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -400,7 +401,7 @@ $('#authf').onsubmit=async e=>{e.preventDefault();const em=$('#aem').value.trim(
   if(AM==='reset'){r=await sb.auth.updateUser({password:pw});if(!r.error){toast('Şifren güncellendi');authMode('in')}}
  }catch(x){r={error:x}}
  b.disabled=false;
- if(r&&r.error)er.textContent=/Invalid login/i.test(r.error.message)?'E-posta ya da şifre hatalı.':/rate limit|security purposes/i.test(r.error.message)?'Çok sık denendi; biraz bekleyip tekrar dene.':'İşlem tamamlanamadı: '+r.error.message;
+ if(r&&r.error)er.textContent=/Invalid login/i.test(r.error.message)?'E-posta ya da şifre hatalı.':/rate limit|security purposes/i.test(r.error.message)?'Çok sık denendi; biraz bekleyip tekrar dene.':/load failed|failed to fetch|network/i.test(r.error.message)?'Eşitleme sunucusuna ulaşılamadı. İnternetini kontrol et; sorun sürerse Supabase projesi uykuya geçmiş olabilir.':'İşlem tamamlanamadı: '+r.error.message;
  else if(AM==='in'){$('#apw').value='';showAuth(false)}};
 $('#askip').onclick=()=>showAuth(false);
 $('#login').onclick=()=>showAuth(true);
