@@ -139,6 +139,63 @@ form.addf input{flex:1;min-height:48px;border:1px solid var(--line);border-radiu
 #pv .pvb{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
 #pv .pvb button{min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:600}
 #pv img{display:block;max-width:100%;max-height:calc(100dvh - 110px);margin:0 auto;border-radius:8px}
+:root{--k:1}
+.tx,.kv .v{font-size:calc(16px*var(--k))}
+.tile .nm{font-size:calc(18px*var(--k))}
+h1{font-size:calc(clamp(28px,4vw,40px)*var(--k))}
+nav a b{font-size:calc(16px*var(--k))}
+.tx small{font-size:calc(13px*var(--k))}
+/* kart stilleri */
+:root[data-card=flat] .tile{box-shadow:none}
+:root[data-card=flat] .tile::before{filter:none}
+:root[data-card="3d"] .tile{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#fff) 0%,var(--c) 48%,color-mix(in srgb,var(--c) 82%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(0,0,0,.08),0 6px 0 color-mix(in srgb,var(--c) 62%,#000),0 18px 26px -12px rgba(0,0,0,.5);transform:translateY(-4px);transition:transform .12s,box-shadow .12s}
+:root[data-card="3d"] .tile::before{background:color-mix(in srgb,var(--c) 70%,#fff);filter:none}
+:root[data-card="3d"] .tile:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 color-mix(in srgb,var(--c) 62%,#000),0 6px 10px -6px rgba(0,0,0,.4)}
+:root[data-card="3d"] .tile.add{background:none;box-shadow:none;transform:none}
+:root[data-card="3d"] .tile .nm{text-shadow:0 1px 0 rgba(255,255,255,.45)}
+/* not kartları */
+:root[data-notes=card] .list .it{border:0;border-radius:16px;padding:8px 10px 10px 12px;margin-bottom:10px;background:var(--nb);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 14px -10px rgba(0,0,0,.35)}
+:root[data-notes=card][data-card=flat] .list .it{box-shadow:none;border:1px solid var(--line)}
+:root[data-notes=card][data-card="3d"] .list .it{background:linear-gradient(170deg,color-mix(in srgb,var(--nb) 70%,#fff),var(--nb) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 color-mix(in srgb,var(--nb) 75%,#000),0 14px 20px -12px rgba(0,0,0,.45);margin-bottom:16px}
+:root[data-notes=card] .cred{background:var(--card)}
+:root[data-card="3d"] .cred{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 0 color-mix(in srgb,var(--line) 60%,#000),0 14px 20px -12px rgba(0,0,0,.4)}
+.it{--nb:var(--card)}
+:root[data-tint=soft] .it{--nb:color-mix(in srgb,var(--ic) 24%,var(--card))}
+:root[data-tint=strong] .it{--nb:color-mix(in srgb,var(--ic) 70%,#fff);color:#1b1c20}
+:root[data-tint=strong] .it .tx small,:root[data-tint=strong] .it .ia button{color:#3d3e44}
+:root[data-tint=strong] .it .tx a{color:#8c1d22}
+:root[data-tint=strong] .it .chk{border-color:#3d3e44}
+.it[data-c]{--nb:color-mix(in srgb,var(--ic) 45%,var(--card))}
+:root[data-tint=strong] .it[data-c]{--nb:color-mix(in srgb,var(--ic) 70%,#fff)}
+/* görünüm sayfası */
+.opt{margin:0 0 22px}.opt h2{font-size:17px;margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:600}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.prev{border:1px dashed var(--line);border-radius:18px;padding:16px;margin:0 0 22px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);font-weight:600;font-size:15px;margin:0 0 18px}
+.pill:hover{color:var(--ink);border-color:var(--mute)}
+.list:not(.ord) .it .num{display:none}
+.list:not(.ord) .it{padding-left:0}
+@media(max-width:700px){.ia [data-act=up],.ia [data-act=down]{display:none}}
+.creds{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cred{border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px 16px;background:var(--card);box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.cred .ch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cred .av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#1b1c20;flex:none}
+.cred .ch b{flex:1;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.cred .ch .ib{color:var(--mute)}
+.kv{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);padding:6px 0;min-height:48px}
+.kv .k{width:74px;flex:none;font-size:13px;color:var(--mute)}
+.kv .v{flex:1;overflow-wrap:anywhere;font-size:16px}
+.kv .v.pw{font-size:16px}
+.kv .v.note{white-space:pre-wrap;font-size:15px}
+.ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--ink);flex:none}
+.ib:hover{background:var(--panel)}.ib svg{width:20px;height:20px}
+.cred small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.vbar .pill{margin:0}
+.lockb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:600}
+.lockb svg{width:18px;height:18px}
 .vault{max-width:460px;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
 .vault h2{margin:0 0 6px;font-size:19px}.vault p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .vault input,.pwf input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--bg);margin-bottom:10px}
@@ -212,7 +269,12 @@ html,body{overscroll-behavior-y:contain}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
-const COLORS=['#ffd84d','#7cc4ff','#ff9f8a','#9be3c0','#c9b6ff','#ffb8d9','#ffc46b','#b8c2cc'];
+const COLORS=['#ffd84d','#ffc46b','#ff9f8a','#ff7a7a','#ffb8d9','#c9b6ff','#9fa8ff','#7cc4ff','#6fd6d0','#9be3c0','#c7e37a','#b8c2cc'];
+const UIDEF={card:'3d',notes:'card',tint:'soft',font:'m',theme:'auto'};
+const FONTK={s:.9,m:1,l:1.15,xl:1.3};
+function ui(){return Object.assign({},UIDEF,S.ui||{})}
+function applyUI(){const u=ui(),r=document.documentElement;r.dataset.card=u.card;r.dataset.notes=u.notes;r.dataset.tint=u.tint;r.style.setProperty('--k',FONTK[u.font]||1);
+ if(u.theme==='auto'){if(r.dataset.myTheme){delete r.dataset.theme;delete r.dataset.myTheme}}else{r.dataset.theme=u.theme;r.dataset.myTheme=1}}
 const KEY='notlarim.v1';
 const seed=()=>({at:0,cats:[
  {id:'quick',name:'Hızlı eklenenler',color:'#ffd84d',parent:null},
@@ -222,7 +284,13 @@ const seed=()=>({at:0,cats:[
  {id:'spor',name:'Spor – egzersiz sırası',color:'#9be3c0',parent:null}],items:[]});
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.cats))S=seed();
-function ensureSifre(){if(!S.sifreSeeded&&!S.cats.some(c=>c.secret)){S.cats.push({id:'sifre',name:'Şifreler',color:'#b8c2cc',parent:null,secret:true});S.sifreSeeded=1}}
+function ensureSifre(){let ch=false;
+ const own=S.cats.find(c=>!c.parent&&!c.secret&&/^(şifre|şifreler|sifre|sifreler|parolalar)$/.test(c.name.trim().toLocaleLowerCase('tr')));
+ if(own){own.secret=true;ch=true;const auto=S.cats.find(c=>c.id==='sifre'&&c!==own);
+  if(auto){S.cats.forEach(c=>{if(c.parent===auto.id)c.parent=own.id});S.items.forEach(i=>{if(i.cat===auto.id)i.cat=own.id});S.cats=S.cats.filter(c=>c!==auto)}
+  S.sifreSeeded=1}
+ else if(!S.sifreSeeded&&!S.cats.some(c=>c.secret)){S.cats.push({id:'sifre',name:'Şifreler',color:'#b8c2cc',parent:null,secret:true});S.sifreSeeded=1;ch=true}
+ return ch}
 ensureSifre();
 let cur=null,q='',undoData=null,tt=0;
 
@@ -247,7 +315,7 @@ function treeHTML(parent,d){return S.cats.filter(c=>c.parent===parent&&c.id!=='q
 function renderTree(){const qc=cat('quick');const on=x=>x===cur&&!q?'on':'';
  $('#tree').innerHTML=(qc?`<a data-open="quick" class="${on('quick')}"><i style="background:${esc(qc.color)}"></i><b>${esc(qc.name)}</b><span>${items('quick').length||''}</span></a>`:'')+
  `<a data-open="" class="${!cur&&!q?'on':''}"><i style="background:var(--ink)"></i><b>Kategoriler</b></a>`+treeHTML(null,1)+
- `<div class="sec">Yardım</div><a data-open="p:guide" class="${on('p:guide')}"><i style="background:var(--line)"></i><b>Kullanım kılavuzu</b></a><a data-open="p:prompts" class="${on('p:prompts')}"><i style="background:var(--line)"></i><b>Prompt listesi</b><span>${PROMPTS.length}</span></a><a data-open="p:code" class="${on('p:code')}"><i style="background:var(--line)"></i><b>Kaynak kodu</b></a><a data-open="p:backup" class="${on('p:backup')}"><i style="background:var(--line)"></i><b>Yedek</b></a>`}
+ `<div class="sec">Ayarlar</div><a data-open="p:look" class="${on('p:look')}"><i style="background:linear-gradient(135deg,#ffd84d,#ff9f8a,#7cc4ff)"></i><b>Görünüm</b></a><div class="sec">Yardım</div><a data-open="p:guide" class="${on('p:guide')}"><i style="background:var(--line)"></i><b>Kullanım kılavuzu</b></a><a data-open="p:prompts" class="${on('p:prompts')}"><i style="background:var(--line)"></i><b>Prompt listesi</b><span>${PROMPTS.length}</span></a><a data-open="p:code" class="${on('p:code')}"><i style="background:var(--line)"></i><b>Kaynak kodu</b></a><a data-open="p:backup" class="${on('p:backup')}"><i style="background:var(--line)"></i><b>Yedek</b></a>`}
 
 // sürükleyerek sıralama (fare ve dokunmatik)
 let dragId=null,dragMoved=false;
@@ -284,13 +352,16 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 06:19',t:'(Ekran görüntüleri: Supabase oku kuralı — auth.uid() = user_id; GitHub pages-build-deployment #9 başarısız)'},
  {d:'29 Kasım 2026 · 10:46',t:'(Ekran görüntüsü: hızlı not kutusu açık) Kategoriler sayfasına her döndüğümde çıkıyor'},
  {d:'29 Kasım 2026 · 14:38',t:'Notlarda her yaptığım güncelleme tarihle birlikte kaydolsun şifre de kaydedeceğim güncel şifreleri göreyim'},
- {d:'29 Kasım 2026 · 14:39',t:'Notlara fotoğraf ekleyebileyim'}
+ {d:'29 Kasım 2026 · 14:39',t:'Notlara fotoğraf ekleyebileyim'},
+ {d:'29 Kasım 2026 · 15:10',t:'(Ekran görüntüsü: Şifreler › Araba › Hgs sayfası) Daha hoş bir tasarım olabilirdi'},
+ {d:'29 Kasım 2026 · 15:12',t:'Renklendirme 3 boyutlu kart görünümü yazı boyutu kart rengi vs gibi tasarımlardan bahsediyorum'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
 <h2>Hızlı eklenenler</h2><p>Hızlı yazdığın her not burada ayrı bir kart olarak, tarihiyle durur. ➜ ile notu Kitaplar, Filmler gibi bir kategoriye taşıyabilirsin.</p>
 <h2>Kategoriler ve alt kategoriler</h2><p>Kategoriler kutucuk olarak görünür. Bir kategoriye girip <b>+ Alt kategori</b> ile içine yenisini açabilirsin (ör. Spor › Bacak günü). Sağ üstteki ⋯ menüsünden ad ve renk değiştirir, tamamlananları temizler ya da kategoriyi silersin.</p>
 <h2>Maddeler</h2><ul><li>Üstteki kutuya yazıp <b>Ekle</b>'ye bas.</li><li>Web adresi yazarsan tıklanabilir bağlantı olur.</li><li>Yuvarlak kutuya basınca madde tamamlandı olarak çizilir (okundu, izlendi).</li><li>↑ ↓ ile sırayı değiştir; egzersiz sırası için kullanışlı.</li><li>⋯ menüsünden düzenle, taşı ya da sil. Silince birkaç saniye <b>Geri al</b> görünür.</li></ul>
+<h2>Görünüm</h2><p>Kenar çubuğundaki <b>Görünüm</b> sayfasından 3 boyutlu, gölgeli ya da düz kart stilini; notların kart mı liste mi görüneceğini; kart rengini, yazı boyutunu ve açık/koyu temayı seçebilirsin. Seçimlerin telefon ve bilgisayarda aynı olur. Tek bir notun rengini ⋯ › <b>Kart rengi</b>'nden değiştirirsin.</p>
 <h2>Güncelleme geçmişi</h2><p>Her notun altında eklendiği ya da en son güncellendiği tarih yazar. Bir notu düzenlediğinde eski hâli tarihiyle saklanır; ⋯ › <b>Geçmiş</b>'ten önceki sürümleri görüp istersen birine geri dönebilirsin.</p>
 <h2>Fotoğraflar</h2><p>Not eklerken kutunun yanındaki fotoğraf makinesi düğmesine bas; yazdığın metinle birlikte fotoğraflı bir not oluşur (metin boşsa yalnızca fotoğraf). Hızlı not kutusunda da aynı düğme var. Var olan bir nota ⋯ › <b>Fotoğraf ekle</b> ile eklersin; fotoğrafa dokununca büyür, oradan silebilirsin. Fotoğraflar küçültülüp senin hesabına özel bir depoya yüklenir; yalnızca GitHub sürümünde, giriş yapmışken çalışır.</p>
 <p><b>Bir kerelik kurulum:</b> Supabase'de Halka projesinde <b>SQL Editor</b>'ü aç, aşağıdaki kodu yapıştırıp <b>Run</b>'a bas. Bu, fotoğraflar için yalnızca senin erişebildiğin bir depo açar.</p>
@@ -310,6 +381,16 @@ let srcText=null;
 async function loadSrc(){if(srcText)return srcText;try{const r=await fetch('index.html',{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('Notlarım')){srcText=t;return t}}}catch(e){}srcText=SRC0;return SRC0}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);btn.textContent='Kopyalandı'}catch(e){btn.textContent='Kopyalanamadı'}setTimeout(()=>btn.textContent='Kopyala',1600)}
 function renderPage(v,cr){cr.innerHTML='';
+ if(cur==='p:look'){const u=ui();const G=(k,t,opts)=>`<div class="opt"><h2>${t}</h2><div class="seg">${opts.map(([val,lab])=>`<button data-k="${k}" data-v="${val}" class="${u[k]===val?'on':''}">${lab}</button>`).join('')}</div></div>`;
+  const sc=S.cats.find(c=>!c.parent&&c.id!=='quick'&&!c.secret)||S.cats[0];
+  v.innerHTML=`<div class="chead"><h1>Görünüm</h1></div><div class="prev"><p class="lbl">Önizleme</p><div class="grid sm" style="margin-bottom:14px">${S.cats.filter(c=>!c.parent).slice(0,3).map(tile).join('')}</div><ul class="list"><li class="it" style="--ic:${esc(sc.color)}"><button class="chk" aria-hidden="true"></button><div class="tx">Örnek not: okunacak kitap<small>eklendi bugün</small></div></li><li class="it done" style="--ic:#c9b6ff" data-c><button class="chk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="tx">Kendi rengi olan bir not<small>güncellendi bugün</small></div></li></ul></div>`+
+   G('card','Kutucuk ve kart stili',[['3d','3 boyutlu'],['shadow','Gölgeli'],['flat','Düz']])+
+   G('notes','Notların görünümü',[['card','Kart'],['list','Liste']])+
+   G('tint','Kart rengi',[['soft','Kategori rengi (açık)'],['strong','Kategori rengi (canlı)'],['white','Beyaz']])+
+   G('font','Yazı boyutu',[['s','Küçük'],['m','Normal'],['l','Büyük'],['xl','Çok büyük']])+
+   G('theme','Tema',[['auto','Telefona göre'],['light','Açık'],['dark','Koyu']])+
+   `<p class="sub" style="margin:0">Kategorilerin rengini kategori sayfasındaki ⋯ › Adını / rengini değiştir'den, tek bir notun rengini notun ⋯ › Kart rengi'nden seçebilirsin.</p>`;
+  v.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.ui=Object.assign(ui(),{[b.dataset.k]:b.dataset.v});save()});return}
  if(cur==='p:backup'){v.innerHTML=`<div class="chead"><h1>Yedek</h1></div><div class="doc"><h2>Yedeği kopyala</h2><p>Bütün kategoriler ve notlar tek bir metin olarak kopyalanır. Başka bir sürüme ya da cihaza taşımak için kullan.</p><button class="pbtn" id="bkc">Yedeği kopyala</button>
   <h2>Yedekten geri yükle</h2><p>Kopyaladığın yedeği buraya yapıştır. Buradaki notların yerini alır; istersen hemen Geri al diyebilirsin.</p><textarea id="bki" style="width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:var(--bg)" placeholder="Yedeği buraya yapıştır"></textarea><div style="height:10px"></div><button class="pbtn" id="bkr">Geri yükle</button></div>`;
   $('#bkc').onclick=e=>{const b=e.currentTarget;copy(JSON.stringify(S),b);setTimeout(()=>b.textContent='Yedeği kopyala',1700)};
@@ -324,17 +405,18 @@ function tile(c){const n=countDeep(c.id),k=kids(c.id).length;return `<button cla
 function phHTML(i){const L=i.img||[];if(!L.length)return'';return `<div class="ph">${L.map((x,k)=>`<button class="phb" data-act="photo" data-k="${k}" aria-label="Fotoğrafı aç">${IMGURL[x.p]?`<img src="${esc(IMGURL[x.p])}" alt="" loading="lazy">`:''}</button>`).join('')}</div>`}
 function stamp(i){return i.ut?'güncellendi '+when(i.ut):i.ts?'eklendi '+when(i.ts):''}
 function itemHTML(i,showCat){const c=cat(i.cat),h=host(i.text),quick=i.cat==='quick';
- if(isSecret(i.cat))return `<li class="it" data-id="${esc(i.id)}"><span class="num"></span><div class="tx">${esc(i.text)}<small>${esc([showCat&&c?c.name:'','şifre kaydı · kilitli'].filter(Boolean).join(' · '))}</small></div><div class="ia"><button data-open="${esc(i.cat)}" aria-label="Aç">›</button></div></li>`;
+ if(isSecret(i.cat))return `<li class="it" data-id="${esc(i.id)}"><span class="num"></span><div class="tx">${i.sec?esc(i.text):'Şifrelenecek kayıt'}<small>${esc([showCat&&c?c.name:'','şifre kaydı · kilitli'].filter(Boolean).join(' · '))}</small></div><div class="ia"><button data-open="${esc(i.cat)}" aria-label="Aç">›</button></div></li>`;
  const meta=[showCat&&c?c.name:'',h,stamp(i)].filter(Boolean).join(' · ');
  if(quick&&!showCat)return `<li class="qcard" data-id="${esc(i.id)}"><div class="tx">${linkify(i.text)}${phHTML(i)}<small>${esc(meta)}</small></div><div class="ia"><button data-act="move" title="Kategoriye taşı" aria-label="Taşı">➜</button><button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`;
- return `<li class="it${i.done?' done':''}" data-id="${esc(i.id)}"><span class="num"></span><button class="chk" data-act="toggle" aria-label="Tamamlandı"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="tx">${linkify(i.text)}${phHTML(i)}${meta?`<small>${esc(meta)}</small>`:''}</div><div class="ia">${showCat?'':`<button data-act="up" aria-label="Yukarı">↑</button><button data-act="down" aria-label="Aşağı">↓</button>`}<button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`}
+ const ic=i.color||(c&&c.color)||'#b8c2cc';
+ return `<li class="it${i.done?' done':''}" data-id="${esc(i.id)}" style="--ic:${esc(ic)}"${i.color?' data-c':''}><span class="num"></span><button class="chk" data-act="toggle" aria-label="Tamamlandı"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="tx">${linkify(i.text)}${phHTML(i)}${meta?`<small>${esc(meta)}</small>`:''}</div><div class="ia">${showCat?'':`<button data-act="up" aria-label="Yukarı">↑</button><button data-act="down" aria-label="Aşağı">↓</button>`}<button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`}
 const PH={web:'Bağlantı yapıştır veya sayfa adı yaz',kitap:'Okumak istediğin kitap',film:'İzlemek istediğin film',spor:'Sıradaki egzersiz (ör. Squat 3×12)',quick:'Hızlı bir not ekle'};
 
 function render(){
- ensureSifre();renderTree();
+ if(ensureSifre())setTimeout(save,0);applyUI();renderTree();
  const v=$('#view'),cr=$('#crumbs');
  if(!q&&cur&&cur.startsWith('p:')){renderPage(v,cr);return}
- if(q){const ql=q.toLocaleLowerCase('tr');const r=S.items.filter(i=>i.text.toLocaleLowerCase('tr').includes(ql));
+ if(q){const ql=q.toLocaleLowerCase('tr');const r=S.items.filter(i=>!(isSecret(i.cat)&&!i.sec)&&i.text.toLocaleLowerCase('tr').includes(ql));
   cr.innerHTML='';v.innerHTML=`<div class="chead"><h1>“${esc(q)}”</h1></div>`+(r.length?`<ul class="list">${r.map(i=>itemHTML(i,true)).join('')}</ul>`:`<div class="empty">Eşleşen not yok.</div>`);return}
  if(!cur||!cat(cur)){cur=null;cr.innerHTML='';
   v.innerHTML=`<div class="chead"><h1>Kategoriler</h1></div><div class="grid">${S.cats.filter(c=>!c.parent).map(tile).join('')}<button class="tile add" data-act="newcat">+ Yeni kategori</button></div>`;return}
@@ -343,9 +425,9 @@ function render(){
  cr.innerHTML=`<a data-open="">Kategoriler</a>`+p.slice(0,-1).map(x=>` › <a data-open="${esc(x.id)}">${esc(x.name)}</a>`).join('');
  const ks=kids(cur);const ord=quick?[...its].sort((a,b)=>b.ts-a.ts):its;
  v.innerHTML=`<div class="chead"><h1>${esc(c.name)}</h1><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
-  (quick?'':`${ks.length?'<p class="lbl">Alt kategoriler</p>':''}<div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`)+
+  (quick?'':(ks.length?`<p class="lbl">Alt kategoriler</p><div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
   `<form class="addf" id="addf"><input id="addi" placeholder="${esc(PH[p[0].id]||'Yeni madde ekle')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
-  (ord.length?`<ul class="list">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:`<div class="empty">${quick?'Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.':'Henüz madde yok. Yukarıdan ekleyebilirsin.'}</div>`);
+  (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:`<div class="empty">${quick?'Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.':'Henüz madde yok. Yukarıdan ekleyebilirsin.'}</div>`);
  $('#addf').onsubmit=e=>{e.preventDefault();const t=$('#addi').value.trim();if(!t)return;S.items.push({id:uid(),cat:cur,text:t,done:false,ts:Date.now()});save();$('#addi').focus()};
  $('#addph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const c0=cur,t=$('#addi').value.trim();
   const img=await uploadPhotos(fs);if(!img.length)return;S.items.push({id:uid(),cat:c0,text:t,done:false,ts:Date.now(),img});save();toast(img.length>1?`${img.length} fotoğraf eklendi`:'Fotoğraf eklendi')};
@@ -414,14 +496,14 @@ async function deriveKey(pw,salt,iter){const base=await crypto.subtle.importKey(
 async function encO(obj,key=VKEY){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc8.encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
 async function decO(o,key=VKEY){return JSON.parse(dec8.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},key,ub64(o.ct))))}
 const secItems=()=>S.items.filter(i=>isSecret(i.cat)&&i.sec);
-async function decryptAll(){if(!VKEY||decBusy)return;decBusy=true;try{for(const i of secItems())if(!PLAIN[i.id]||PLAIN[i.id].v!==i.sec.ct){try{const o=await decO(i.sec);PLAIN[i.id]={u:o.u||'',p:o.p||'',v:i.sec.ct}}catch(e){PLAIN[i.id]={u:'',p:'(çözülemedi)',v:i.sec.ct}}}}finally{decBusy=false}render()}
+async function decryptAll(){if(!VKEY||decBusy)return;decBusy=true;try{for(const i of secItems())if(!PLAIN[i.id]||PLAIN[i.id].v!==i.sec.ct){try{const o=await decO(i.sec);PLAIN[i.id]={u:o.u||'',p:o.p||'',n:o.n||'',v:i.sec.ct}}catch(e){PLAIN[i.id]={u:'',p:'(çözülemedi)',v:i.sec.ct}}}}finally{decBusy=false}render()}
 function lockVault(){VKEY=null;PLAIN={};REVEAL.clear();clearTimeout(lockT);render()}
 function touchVault(){clearTimeout(lockT);lockT=setTimeout(()=>{if(VKEY){lockVault();toast('Şifreler 5 dakika sonra kendiliğinden kilitlendi')}},5*60000)}
 document.addEventListener('visibilitychange',()=>{clearTimeout(hideT);if(document.hidden&&VKEY)hideT=setTimeout(lockVault,60000)});
 function copyTxt(t,btn,ok){(async()=>{const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent=ok}catch(e){btn.textContent='Kopyalanamadı'}setTimeout(()=>btn.textContent=old,1500)})()}
 function renderVault(v,cr){const c=cat(cur),p=path(cur),ks=kids(cur),its=items(cur);
  cr.innerHTML=`<a data-open="">Kategoriler</a>`+p.slice(0,-1).map(x=>` › <a data-open="${esc(x.id)}">${esc(x.name)}</a>`).join('');
- let html=`<div class="chead"><h1>${esc(c.name)}</h1>${VKEY?'<button class="cbtn" data-act="lock" style="min-height:44px">Kilitle</button>':''}<button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`;
+ let html=`<div class="chead"><h1>${esc(c.name)}</h1>${VKEY?'<button class="lockb" data-act="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Kilitle</button>':''}<button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`;
  if(!S.vault){v.innerHTML=html+`<form class="vault" id="vf"><h2>Ana şifre belirle</h2><p>Şifrelerin bu ana şifreyle cihazında kilitlenir; sunucuya yalnızca okunamaz hâli gider. Ana şifreyi unutursan kayıtlı şifreler geri getirilemez, onu güvenli bir yerde aklında tut.</p><input id="v1" type="password" placeholder="Ana şifre (en az 8 karakter)" autocomplete="new-password"><input id="v2" type="password" placeholder="Ana şifre tekrar" autocomplete="new-password"><p id="verr" style="color:var(--acc);min-height:1.2em"></p><button class="pbtn">Ana şifreyi kaydet</button></form>`;
   $('#vf').onsubmit=async e=>{e.preventDefault();const a=$('#v1').value,b=$('#v2').value,er=$('#verr');if(a.length<8){er.textContent='En az 8 karakter olmalı.';return}if(a!==b){er.textContent='İki ana şifre aynı değil.';return}
    er.style.color='var(--mute)';er.textContent='Hazırlanıyor…';const salt=b64(crypto.getRandomValues(new Uint8Array(16))),iter=310000;const key=await deriveKey(a,salt,iter);
@@ -432,18 +514,41 @@ function renderVault(v,cr){const c=cat(cur),p=path(cur),ks=kids(cur),its=items(c
    try{const key=await deriveKey($('#u1').value,S.vault.salt,S.vault.iter);const o=await decO(S.vault.check,key);if(o.ok!=='notlarim')throw 0;VKEY=key;touchVault();PLAIN={};await decryptAll()}
    catch(x){er.style.color='var(--acc)';er.textContent='Ana şifre hatalı.'}};return}
  if(secItems().some(i=>!PLAIN[i.id]||PLAIN[i.id].v!==i.sec.ct))decryptAll();
- v.innerHTML=html+`${ks.length?'<p class="lbl">Alt kategoriler</p>':''}<div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>
- <form class="pwf" id="pf"><input id="pa" placeholder="Site / uygulama (ör. Gmail)" autocomplete="off"><input id="pu" placeholder="Kullanıcı adı / e-posta" autocomplete="off" autocapitalize="off"><input id="pp" type="password" placeholder="Şifre" autocomplete="new-password"><button class="pbtn">Ekle</button></form>`+
- (its.length?`<ul class="list">${its.map(i=>{const P=PLAIN[i.id]||{u:'',p:''},sh=REVEAL.has(i.id);return `<li class="it" data-id="${esc(i.id)}"><span class="num"></span><div class="tx"><b>${esc(i.text)}</b>${P.u?`<div class="pwrow"><span>${esc(P.u)}</span><button class="cbtn" data-act="ucopy">Kopyala</button></div>`:''}<div class="pwrow"><span class="pw">${sh?esc(P.p):'••••••••'}</span><button class="cbtn" data-act="pwshow">${sh?'Gizle':'Göster'}</button><button class="cbtn" data-act="pwcopy">Kopyala</button></div><small>${esc(stamp(i))}${i.hist&&i.hist.length?` · ${i.hist.length} önceki şifre`:''}</small></div><div class="ia"><button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`}).join('')}</ul>`:`<div class="empty">Henüz şifre kaydı yok. Yukarıdan ekleyebilirsin.</div>`);
- $('#pf').onsubmit=async e=>{e.preventDefault();const a=$('#pa').value.trim(),u=$('#pu').value.trim(),pw=$('#pp').value;if(!a||!pw){toast('Site adı ve şifre gerekli');return}
-  const it={id:uid(),cat:cur,text:a,done:false,ts:Date.now(),sec:await encO({u,p:pw})};PLAIN[it.id]={u,p:pw,v:it.sec.ct};S.items.push(it);touchVault();save()};
+ if(plainSec().length){migratePlain();return}
+ const sub=ks.length?`<p class="lbl">Alt kategoriler</p><div class="grid sm">${ks.map(tile).join('')}</div>`:'';
+ v.innerHTML=html+`<div class="vbar"><button class="pbtn" data-act="newpw">+ Yeni şifre</button><button class="pill" data-act="newsub">+ Alt kategori</button></div>`+sub+
+ (its.length?`<div class="creds">${its.map(credHTML).join('')}</div>`:`<div class="empty">${ks.length?'Bu sayfada şifre kaydı yok; alt kategorilere bak ya da yeni ekle.':'Henüz şifre kaydı yok. <b>+ Yeni şifre</b> ile ekle.'}</div>`);
 }
+const ICO={copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',eyeoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'};
+function credHTML(i){const P=PLAIN[i.id]||{u:'',p:'',n:''},sh=REVEAL.has(i.id),c=cat(i.cat);
+ return `<div class="cred" data-id="${esc(i.id)}"><div class="ch"><span class="av" style="background:${esc(c?c.color:'#b8c2cc')}">${esc((i.text.trim()[0]||'•').toLocaleUpperCase('tr'))}</span><b>${esc(i.text)}</b><button class="ib" data-act="imenu" aria-label="Seçenekler">⋯</button></div>
+ ${P.u?`<div class="kv"><span class="k">Kullanıcı</span><span class="v">${esc(P.u)}</span><button class="ib" data-act="ucopy" aria-label="Kullanıcı adını kopyala">${ICO.copy}</button></div>`:''}
+ ${P.p?`<div class="kv"><span class="k">Şifre</span><span class="v pw">${sh?esc(P.p):'••••••••••'}</span><button class="ib" data-act="pwshow" aria-label="${sh?'Gizle':'Göster'}">${sh?ICO.eyeoff:ICO.eye}</button><button class="ib" data-act="pwcopy" aria-label="Şifreyi kopyala">${ICO.copy}</button></div>`:''}
+ ${P.n?`<div class="kv"><span class="k">Not</span><span class="v note">${linkify(P.n)}</span></div>`:''}
+ <small>${esc(stamp(i))}${i.hist&&i.hist.length?` · ${i.hist.length} önceki şifre`:''}</small></div>`}
+// Şifreler bölümüne daha önce düz not olarak yazılmış kayıtları şifreli kayda çevir ("Mail: …", "Şifre: …" satırlarını birleştirir)
+const plainSec=()=>S.items.filter(i=>isSecret(i.cat)&&!i.sec);
+let migBusy=false;
+async function migratePlain(){if(!VKEY||migBusy)return;migBusy=true;try{
+ const L=plainSec(),byCat={};L.forEach(i=>(byCat[i.cat]=byCat[i.cat]||[]).push(i));let made=0;
+ const UR=/^\s*(mail|e-?mail|e-?posta|kullan[ıi]c[ıi](\s*ad[ıi])?|user(name)?|kimlik|id|tc)\s*[:：]\s*(.+)$/i,PR=/^\s*(şifre|sifre|parola|password|pin)\s*[:：]\s*(.+)$/i;
+ for(const [cid,its] of Object.entries(byCat)){let u='',ps=[],n=[];
+  for(const it of its)for(const line of String(it.text).split(/\n/)){let m;if(!line.trim())continue;if((m=line.match(PR)))ps.push(m[2].trim());else if(!u&&(m=line.match(UR)))u=m[m.length-1].trim();else n.push(line.trim())}
+  const label=(cat(cid)||{}).name||'Kayıt',ts=Math.min(...its.map(i=>i.ts||Date.now()));
+  const recs=ps.length?ps.map((p,k)=>({label:ps.length>1?`${label} ${k+1}`:label,u,p,n:k===0?n.join('\n'):''})):[{label,u,p:'',n:n.join('\n')}];
+  const at=S.items.indexOf(its[0]);S.items=S.items.filter(i=>!its.includes(i));
+  for(const r of recs.reverse()){const it={id:uid(),cat:cid,text:r.label,done:false,ts,sec:await encO({u:r.u,p:r.p,n:r.n})};PLAIN[it.id]={u:r.u,p:r.p,n:r.n,v:it.sec.ct};S.items.splice(Math.max(0,at),0,it);made++}}
+ if(made){save();toast(`${made} kayıt şifrelendi`)}}finally{migBusy=false}render()}
+function newPwDlg(){dlg(`<h2>Yeni şifre</h2><form id="nf2"><input id="na" placeholder="Site / uygulama (ör. HGS)" autocomplete="off"><div style="height:10px"></div><input id="nu" placeholder="Kullanıcı adı / e-posta" autocomplete="off" autocapitalize="off"><div style="height:10px"></div><input id="np" type="password" placeholder="Şifre" autocomplete="new-password"><div style="height:10px"></div><textarea id="nn" placeholder="Not (isteğe bağlı)" style="min-height:70px"></textarea><p id="nerr" style="color:var(--acc);min-height:1.2em;margin:6px 0 0"></p><div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,
+ b=>{setTimeout(()=>b.querySelector('#na').focus(),30);b.querySelector('#nf2').onsubmit=async e=>{e.preventDefault();const a=b.querySelector('#na').value.trim(),u=b.querySelector('#nu').value.trim(),pw=b.querySelector('#np').value,n=b.querySelector('#nn').value.trim();
+  if(!a){b.querySelector('#nerr').textContent='Site ya da uygulama adını yaz.';return}if(!pw&&!u&&!n){b.querySelector('#nerr').textContent='En az bir bilgi yaz.';return}
+  const it={id:uid(),cat:cur,text:a,done:false,ts:Date.now(),sec:await encO({u,p:pw,n})};PLAIN[it.id]={u,p:pw,n,v:it.sec.ct};S.items.push(it);touchVault();closeDlg();save();toast('Şifre kaydedildi')}})}
 function labelDlg(it){dlg(`<h2>Adını değiştir</h2><form id="lf"><input id="ln" value="${esc(it.text)}" autocomplete="off"><div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,b=>b.querySelector('#lf').onsubmit=e=>{e.preventDefault();const t=b.querySelector('#ln').value.trim();if(t&&t!==it.text){it.text=t;it.ut=Date.now();save()}closeDlg()})}
 function pwDlg(it){const P=PLAIN[it.id]||{u:'',p:''};
- dlg(`<h2>${esc(it.text)}</h2><form id="wf"><input id="wu" value="${esc(P.u)}" placeholder="Kullanıcı adı / e-posta" autocomplete="off" autocapitalize="off"><div style="height:10px"></div><input id="wp" type="password" placeholder="Yeni şifre (boş bırakırsan değişmez)" autocomplete="new-password"><p style="color:var(--mute);font-size:14px">Eski şifre tarihiyle birlikte “Önceki şifreler”de saklanır.</p><div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,
- b=>b.querySelector('#wf').onsubmit=async e=>{e.preventDefault();const u=b.querySelector('#wu').value.trim(),np=b.querySelector('#wp').value;const p2=np||P.p;
-  if(u===P.u&&p2===P.p){closeDlg();return}
-  (it.hist=it.hist||[]).push({at:it.ut||it.ts||Date.now(),sec:it.sec});it.sec=await encO({u,p:p2});it.ut=Date.now();PLAIN[it.id]={u,p:p2,v:it.sec.ct};touchVault();closeDlg();save();toast('Güncellendi; eskisi geçmişe kaydedildi')})}
+ dlg(`<h2>${esc(it.text)}</h2><form id="wf"><input id="wu" value="${esc(P.u)}" placeholder="Kullanıcı adı / e-posta" autocomplete="off" autocapitalize="off"><div style="height:10px"></div><input id="wp" type="password" placeholder="Yeni şifre (boş bırakırsan değişmez)" autocomplete="new-password"><div style="height:10px"></div><textarea id="wn" placeholder="Not" style="min-height:70px">${esc(P.n||'')}</textarea><p style="color:var(--mute);font-size:14px">Eski şifre tarihiyle birlikte “Önceki şifreler”de saklanır.</p><div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,
+ b=>b.querySelector('#wf').onsubmit=async e=>{e.preventDefault();const u=b.querySelector('#wu').value.trim(),np=b.querySelector('#wp').value,n=b.querySelector('#wn').value.trim();const p2=np||P.p;
+  if(u===P.u&&p2===P.p&&n===(P.n||'')){closeDlg();return}
+  (it.hist=it.hist||[]).push({at:it.ut||it.ts||Date.now(),sec:it.sec});it.sec=await encO({u,p:p2,n});it.ut=Date.now();PLAIN[it.id]={u,p:p2,n,v:it.sec.ct};touchVault();closeDlg();save();toast('Güncellendi; eskisi geçmişe kaydedildi')})}
 async function pwHistDlg(it){const P=PLAIN[it.id]||{u:'',p:''};const H=[];for(const x of [...(it.hist||[])].reverse()){try{H.push({at:x.at,...await decO(x.sec)})}catch(e){H.push({at:x.at,u:'',p:'(çözülemedi)'})}}
  dlg(`<h2>${esc(it.text)} · şifre geçmişi</h2><ul class="hist"><li><small class="now">Şu an geçerli · ${esc(stamp(it))}</small><span class="pw">${esc(P.p)}</span>${P.u?`<small>${esc(P.u)}</small>`:''}</li>${H.map(x=>`<li><small>${esc(when(x.at))} tarihinden itibaren kullanıldı</small><span class="pw">${esc(x.p)}</span>${x.u?`<small>${esc(x.u)}</small>`:''}</li>`).join('')}</ul><div class="btns"><button class="gbtn" data-act="cancel">Kapat</button></div>`);touchVault()}
 
@@ -460,6 +565,8 @@ function menu(title,opts){dlg(`<h2>${esc(title)}</h2><div class="menu">${opts.ma
 function flatCats(parent,d){return S.cats.filter(c=>c.parent===parent).flatMap(c=>[{c,d},...flatCats(c.id,d+1)])}
 function moveDlg(it){const sec=isSecret(it.cat);menu('Nereye taşınsın?',flatCats(null,0).filter(x=>x.c.id!==it.cat&&isSecret(x.c.id)===sec).map(x=>({t:x.c.name,dot:x.c.color,d:x.d,f:()=>{it.cat=x.c.id;it.ts=it.ts||Date.now();save();toast(`“${x.c.name}” kategorisine taşındı`)}})))}
 function setText(it,t){if(t===it.text)return;(it.hist=it.hist||[]).push({at:it.ut||it.ts||Date.now(),text:it.text});it.text=t;it.ut=Date.now();save()}
+function colorDlg(it){dlg(`<h2>Kart rengi</h2><div class="sw">${COLORS.map(x=>`<button type="button" data-c="${x}" style="background:${x}" class="${x===it.color?'on':''}" aria-label="Renk"></button>`).join('')}</div><div class="btns"><button class="gbtn" id="cc0">Kategorinin rengi</button><button class="gbtn" data-act="cancel">Kapat</button></div>`,
+ b=>{b.querySelectorAll('.sw button').forEach(s=>s.onclick=()=>{it.color=s.dataset.c;closeDlg();save()});b.querySelector('#cc0').onclick=()=>{delete it.color;closeDlg();save()}})}
 function histDlg(it){const H=[...(it.hist||[])].reverse();
  dlg(`<h2>Geçmiş</h2><ul class="hist"><li><small class="now">Şu anki · ${esc(stamp(it))}</small>${linkify(it.text)}</li>${H.map((x,k)=>`<li><small>${esc(when(x.at))}</small>${linkify(x.text)}<div class="pwrow"><button class="cbtn" data-r="${H.length-1-k}">Bu sürüme dön</button></div></li>`).join('')}</ul><div class="btns"><button class="gbtn" data-act="cancel">Kapat</button></div>`,
  b=>b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const old=it.hist[+x.dataset.r];closeDlg();setText(it,old.text);toast('Önceki sürüm geri getirildi')}))}
@@ -485,6 +592,7 @@ document.addEventListener('click',e=>{
   if(items(cur).some(i=>i.done))opts.push({t:'Tamamlananları temizle',f:()=>{snap();S.items=S.items.filter(i=>!(i.cat===cur&&i.done));save();toast('Tamamlananlar silindi',true)}});
   if(cur!=='quick')opts.push({t:'Kategoriyi sil',red:1,f:()=>delCat(c)});menu(c.name,opts)}
  else if(act==='lock'){lockVault();toast('Şifreler kilitlendi')}
+ else if(act==='newpw')newPwDlg();
  else if(act==='pvclose')closePhoto();
  else if(act==='pvdel'){const P=pvAt;if(!P)return;const x=P.it.img[P.k];P.it.img.splice(P.k,1);P.it.ut=Date.now();closePhoto();save();toast('Fotoğraf silindi');if(sb&&USER&&x)sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
  else if(!it)return;
@@ -492,7 +600,7 @@ document.addEventListener('click',e=>{
  else if(act==='photo')openPhoto(it,+a.dataset.k);
  else if(act==='up')shift(it,-1);else if(act==='down')shift(it,1);
  else if(act==='move')moveDlg(it);
- else if(act==='imenu'&&isSecret(it.cat)){if(!VKEY)return;const opts=[{t:'Şifreyi / kullanıcı adını güncelle',f:()=>pwDlg(it)},{t:'Adını değiştir',f:()=>labelDlg(it)}];
+ else if(act==='imenu'&&isSecret(it.cat)){if(!VKEY)return;const opts=[{t:'Şifreyi / bilgileri güncelle',f:()=>pwDlg(it)},{t:'Adını değiştir',f:()=>labelDlg(it)}];
   if(it.hist&&it.hist.length)opts.push({t:`Önceki şifreler (${it.hist.length})`,f:()=>pwHistDlg(it)});
   opts.push({t:'Başka şifre kategorisine taşı',f:()=>moveDlg(it)},{t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)},{t:'Sil',red:1,f:()=>delItem(it)});menu(it.text,opts)}
  else if(act==='pwshow'){REVEAL.has(it.id)?REVEAL.delete(it.id):REVEAL.add(it.id);touchVault();render()}
@@ -500,7 +608,7 @@ document.addEventListener('click',e=>{
  else if(act==='ucopy'){const P=PLAIN[it.id];if(P&&P.u){touchVault();copyTxt(P.u,a,'Kopyalandı')}}
  else if(act==='imenu'){const opts=[{t:'Düzenle',f:()=>editDlg(it)},{t:'Başka kategoriye taşı',f:()=>moveDlg(it)}];
   if(it.hist&&it.hist.length)opts.splice(1,0,{t:`Geçmiş (${it.hist.length} önceki sürüm)`,f:()=>histDlg(it)});
-  opts.splice(1,0,{t:'Fotoğraf ekle',f:()=>{phTarget=it;$('#gph').click()}});
+  opts.splice(1,0,{t:'Fotoğraf ekle',f:()=>{phTarget=it;$('#gph').click()}},{t:'Kart rengi',f:()=>colorDlg(it)});
   if(it.cat!=='quick')opts.push({t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)});
   opts.push({t:'Sil',red:1,f:()=>delItem(it)});menu('Not',opts)}
 });
