@@ -255,7 +255,8 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 06:12',t:'Halka görünüyor'},
  {d:'29 Kasım 2026 · 06:16',t:'(Ekran görüntüsü: Supabase Table Editor açılış sayfası — “Bir tablo oluşturun”, “Henüz yeni bir içerik yok”)'},
  {d:'29 Kasım 2026 · 06:17',t:'(Ekran görüntüsü: Supabase Policies sayfası — halka_items tablosunda RLS açık; ekle, guncelle, oku kuralları)'},
- {d:'29 Kasım 2026 · 06:19',t:'(Ekran görüntüleri: Supabase oku kuralı — auth.uid() = user_id; GitHub pages-build-deployment #9 başarısız)'}
+ {d:'29 Kasım 2026 · 06:19',t:'(Ekran görüntüleri: Supabase oku kuralı — auth.uid() = user_id; GitHub pages-build-deployment #9 başarısız)'},
+ {d:'29 Kasım 2026 · 10:46',t:'(Ekran görüntüsü: hızlı not kutusu açık) Kategoriler sayfasına her döndüğümde çıkıyor'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -309,7 +310,7 @@ function render(){
 
 let depth=0;
 function open(id,fromHist){id=id||null;const same=id===cur&&!q;cur=id;q='';$('#q').value='';closeSide();render();window.scrollTo(0,0);
- if(!fromHist&&!same){depth++;try{history.pushState({cur:id,d:depth},'')}catch(e){}}}
+ if(!fromHist&&!same){depth++;try{history.pushState({cur:id,d:depth,seen:1},'')}catch(e){}}}
 function closeOverlays(){let c=false;if($('#dlg').classList.contains('show')){closeDlg();c=true}
  if($('#quick').classList.contains('show')){saveQuick();$('#quick').classList.remove('show');c=true}
  if($('#side').classList.contains('open')){closeSide();c=true}return c}
@@ -328,6 +329,7 @@ function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').f
 async function refresh(btn){btn.classList.add('spin');
  try{await pull()}catch(e){}
  try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+ try{localStorage.setItem('notlarim-reload',Date.now())}catch(e){}
  try{location.reload()}catch(e){btn.classList.remove('spin');toast('Yenilendi')}}
 function saveQuick(){const t=$('#qt').value.trim();if(!t)return false;S.items.push({id:uid(),cat:'quick',text:t,done:false,ts:Date.now()});$('#qt').value='';save();return true}
 $('#qt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(saveQuick()){toast('Hızlı eklenenlere kaydedildi');showQuick()}}};
@@ -467,10 +469,21 @@ document.addEventListener('touchend',()=>{if(!g)return;const m=g.mode,dx=g.dx||0
 document.addEventListener('touchcancel',()=>{g=null;gReset()},{passive:true});
 
 // Hızlı not kutusu yalnızca uygulamaya ilk girişte açılır; yenileyince ya da sayfalar arasında gezerken açılmaz
-let fresh=true;try{fresh=!sessionStorage.getItem('notlarim-open');sessionStorage.setItem('notlarim-open','1')}catch(e){}
-const hs=history.state;
-if(!fresh&&hs&&'cur' in hs){cur=hs.cur&&(hs.cur.startsWith('p:')||cat(hs.cur))?hs.cur:null;depth=hs.d||0}
-else{try{history.replaceState({cur:null,d:0},'')}catch(e){}}
+// "İlk giriş" sayılmayan durumlar: yenileme, aynı oturumda yeniden yükleme, son 1 dakika içinde kullanılmış olması
+const hs=history.state;const now=Date.now();
+const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+let fresh=true;
+try{if(sessionStorage.getItem('notlarim-open'))fresh=false;sessionStorage.setItem('notlarim-open','1')}catch(e){}
+if(hs&&hs.seen)fresh=false;
+if(now-lsNum('notlarim-reload')<20000)fresh=false;
+if(now-lsNum('notlarim-last')<60000)fresh=false;
+try{localStorage.removeItem('notlarim-reload')}catch(e){}
+const markLast=()=>{try{localStorage.setItem('notlarim-last',Date.now())}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)markLast()});
+window.addEventListener('pagehide',markLast);
+document.addEventListener('click',markLast,true);
+if(!fresh&&hs&&'cur' in hs){try{history.replaceState(Object.assign({},hs,{seen:1}),'')}catch(e){}cur=hs.cur&&(hs.cur.startsWith('p:')||cat(hs.cur))?hs.cur:null;depth=hs.d||0}
+else{try{history.replaceState({cur:null,d:0,seen:1},'')}catch(e){}}
 render();if(fresh)showQuick();
 }
 </script>
