@@ -165,10 +165,11 @@ form.addf input{flex:1;min-height:48px;border:1px solid var(--line);border-radiu
   <div class="nf"><button class="pbtn" data-act="saveq">Kaydet</button></div>
  </div>
 </div>
-<div class="ov" id="auth"><div class="box"><h2>Giriş yap</h2><p class="sub" style="margin:0 0 14px">Halka'daki hesabınla gir; notların telefon ve bilgisayarda eşitlenir.</p>
- <form id="authf"><input id="aem" type="email" placeholder="E-posta" autocomplete="username" required><div style="height:10px"></div><input id="apw" type="password" placeholder="Şifre" autocomplete="current-password" required>
+<div class="ov" id="auth"><div class="box"><h2 id="atitle">Giriş yap</h2><p class="sub" id="asub" style="margin:0 0 14px">Halka'daki hesabınla gir; notların telefon ve bilgisayarda eşitlenir.</p>
+ <form id="authf"><input id="aem" type="email" placeholder="E-posta" autocomplete="username"><div style="height:10px" id="agap"></div><input id="apw" type="password" placeholder="Şifre" autocomplete="current-password">
  <p id="aerr" style="color:var(--acc);min-height:1.4em;margin:8px 0 0;font-size:14px"></p>
- <div class="btns"><button type="button" class="gbtn" id="askip">Şimdilik bu cihazda kullan</button><button class="pbtn">Giriş yap</button></div></form></div></div>
+ <button type="button" id="aforgot" style="color:var(--acc);font-weight:600;min-height:40px">Şifremi unuttum</button>
+ <div class="btns"><button type="button" class="gbtn" id="askip">Şimdilik bu cihazda kullan</button><button class="pbtn" id="ago">Giriş yap</button></div></form></div></div>
 <div class="ov" id="dlg"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Geri al</button></div>
 
@@ -235,7 +236,8 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 03:52',t:'notlar-m'},
  {d:'29 Kasım 2026 · 03:59',t:'Notlarim adıyla bulabilirsin'},
  {d:'29 Kasım 2026 · 04:03',t:'Yaptım'},
- {d:'29 Kasım 2026 · 04:07',t:'notlarim deposunda Settings › Pages bölümüne gidin.- sayfa linkini ver'}
+ {d:'29 Kasım 2026 · 04:07',t:'notlarim deposunda Settings › Pages bölümüne gidin.- sayfa linkini ver'},
+ {d:'29 Kasım 2026 · 04:11',t:'Halka hesabımın şifresini hatırlamıyorum'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulama hızlı not kutusuyla açılır. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -245,7 +247,7 @@ const GUIDE=`<div class="doc">
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Arama</h2><p>Kenar çubuğundaki arama kutusu bütün notlarda arar.</p>
 <h2>Yenile ve eşitleme</h2><p>Halka'daki hesabınla giriş yaptığında notlar telefon ve bilgisayarda aynıdır. Diğer cihazdaki değişiklikler çoğunlukla kendiliğinden gelir; gelmezse ya da uygulama güncellendiyse üstteki <b>Yenile</b> düğmesine bas.</p>
-<h2>Telefon ana ekranı</h2><p>Bağlantıyı Safari'de aç, Paylaş › Ana Ekrana Ekle. Not kağıdı simgesiyle, ayrı bir uygulama gibi açılır.</p><h2>Yedek</h2><p>Yedek sayfasından bütün notlarını kopyalayıp başka bir yere taşıyabilir, gerekirse geri yükleyebilirsin.</p></div>`;
+<h2>Telefon ana ekranı</h2><p>Bağlantıyı Safari'de aç, Paylaş › Ana Ekrana Ekle. Not kağıdı simgesiyle, ayrı bir uygulama gibi açılır.</p><h2>Giriş ve şifre</h2><p>Halka'daki hesabınla girersin. Şifreni unuttuysan giriş ekranında <b>Şifremi unuttum</b>'a bas; e-postana gelen bağlantıya dokunup yeni şifreni belirle. Yeni şifre Halka'da da geçerli olur.</p><h2>Yedek</h2><p>Yedek sayfasından bütün notlarını kopyalayıp başka bir yere taşıyabilir, gerekirse geri yükleyebilirsin.</p></div>`;
 const SRC0='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 let srcText=null;
 async function loadSrc(){if(srcText)return srcText;try{const r=await fetch('index.html',{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('Notlarım')){srcText=t;return t}}}catch(e){}srcText=SRC0;return SRC0}
@@ -372,18 +374,34 @@ function sbUser(u){if((u&&u.id)===(USER&&USER.id))return;USER=u;
 async function bootGH(){
  if(!window.supabase){setSync('Eşitleme kitaplığı yüklenemedi; notlar bu cihazda');return}
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- sb.auth.onAuthStateChange((ev,s)=>sbUser(s&&s.user||null));
+ sb.auth.onAuthStateChange((ev,s)=>{sbUser(s&&s.user||null);if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{authMode('reset');showAuth(true)},0)});
  const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user||null;
  if(u)sbUser(u);else{USER=undefined;sbUser(null);showAuth(true)}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&USER)pull()});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-$('#authf').onsubmit=async e=>{e.preventDefault();const em=$('#aem').value.trim(),pw=$('#apw').value,er=$('#aerr');er.textContent='';
+let AM='in';
+function authMode(m){AM=m;const er=$('#aerr');er.textContent='';er.style.color='var(--acc)';
+ const T={in:['Giriş yap',"Halka'daki hesabınla gir; notların telefon ve bilgisayarda eşitlenir.",'Giriş yap'],forgot:['Şifremi unuttum','E-postanı yaz; şifre yenileme bağlantısı gönderelim.','Bağlantı gönder'],reset:['Yeni şifre','Yeni şifreni yaz (en az 6 karakter).','Şifreyi kaydet']}[m];
+ $('#atitle').textContent=T[0];$('#asub').textContent=T[1];$('#ago').textContent=T[2];
+ $('#aem').hidden=m==='reset';$('#agap').hidden=m!=='in';$('#apw').hidden=m==='forgot';
+ $('#apw').placeholder=m==='reset'?'Yeni şifre':'Şifre';$('#apw').autocomplete=m==='reset'?'new-password':'current-password';
+ $('#aforgot').textContent=m==='in'?'Şifremi unuttum':'Girişe dön';$('#aforgot').hidden=m==='reset'}
+$('#aforgot').onclick=()=>authMode(AM==='in'?'forgot':'in');
+$('#authf').onsubmit=async e=>{e.preventDefault();const em=$('#aem').value.trim(),pw=$('#apw').value,er=$('#aerr');er.textContent='';er.style.color='var(--acc)';
  if(!sb){er.textContent='Bağlantı kurulamadı.';return}
- const b=$('#authf button');b.disabled=true;
- const r=await sb.auth.signInWithPassword({email:em,password:pw});b.disabled=false;
- if(r.error)er.textContent=/Invalid login/i.test(r.error.message)?'E-posta ya da şifre hatalı.':'Giriş yapılamadı: '+r.error.message;
- else{$('#apw').value='';showAuth(false)}};
+ if(AM!=='reset'&&!em){er.textContent='E-postanı yaz.';return}
+ if(AM!=='forgot'&&pw.length<6){er.textContent='Şifre en az 6 karakter olmalı.';return}
+ const b=$('#ago');b.disabled=true;let r;
+ try{
+  if(AM==='in')r=await sb.auth.signInWithPassword({email:em,password:pw});
+  if(AM==='forgot'){r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+   if(!r.error){er.style.color='var(--ink)';er.textContent='Yenileme bağlantısı e-postana gönderildi. Bağlantıya dokununca yeni şifreni belirleyebilirsin.';b.disabled=false;return}}
+  if(AM==='reset'){r=await sb.auth.updateUser({password:pw});if(!r.error){toast('Şifren güncellendi');authMode('in')}}
+ }catch(x){r={error:x}}
+ b.disabled=false;
+ if(r&&r.error)er.textContent=/Invalid login/i.test(r.error.message)?'E-posta ya da şifre hatalı.':/rate limit|security purposes/i.test(r.error.message)?'Çok sık denendi; biraz bekleyip tekrar dene.':'İşlem tamamlanamadı: '+r.error.message;
+ else if(AM==='in'){$('#apw').value='';showAuth(false)}};
 $('#askip').onclick=()=>showAuth(false);
 $('#login').onclick=()=>showAuth(true);
 async function bootClaude(){try{
