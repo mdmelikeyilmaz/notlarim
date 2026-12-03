@@ -173,6 +173,15 @@ nav a b{font-size:calc(16px*var(--k))}
 .seg button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);font-weight:600}
 .seg button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .prev{border:1px dashed var(--line);border-radius:18px;padding:16px;margin:0 0 22px}
+/* sürükle-bırak */
+.list .it,.qcard,.cred{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.list .it .tx a,.cred .v{-webkit-user-select:text;user-select:text}
+.idrag-src{opacity:.35}
+.ighost{position:fixed;z-index:40;pointer-events:none;max-width:260px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 16px 30px -10px rgba(0,0,0,.55);transform:translate(-50%,-120%) rotate(-2deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop-on{outline:3px solid var(--acc)!important;outline-offset:2px}
+.tile.drop-on{transform:scale(1.05)!important}
+.it.drop-before{box-shadow:inset 0 3px 0 var(--acc)!important}.it.drop-after{box-shadow:inset 0 -3px 0 var(--acc)!important}
+body.idragging{cursor:grabbing}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);font-weight:600;font-size:15px;margin:0 0 18px}
 .pill:hover{color:var(--ink);border-color:var(--mute)}
 .list:not(.ord) .it .num{display:none}
@@ -354,7 +363,8 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 14:38',t:'Notlarda her yaptığım güncelleme tarihle birlikte kaydolsun şifre de kaydedeceğim güncel şifreleri göreyim'},
  {d:'29 Kasım 2026 · 14:39',t:'Notlara fotoğraf ekleyebileyim'},
  {d:'29 Kasım 2026 · 15:10',t:'(Ekran görüntüsü: Şifreler › Araba › Hgs sayfası) Daha hoş bir tasarım olabilirdi'},
- {d:'29 Kasım 2026 · 15:12',t:'Renklendirme 3 boyutlu kart görünümü yazı boyutu kart rengi vs gibi tasarımlardan bahsediyorum'}
+ {d:'29 Kasım 2026 · 15:12',t:'Renklendirme 3 boyutlu kart görünümü yazı boyutu kart rengi vs gibi tasarımlardan bahsediyorum'},
+ {d:'3 Aralık 2026 · 20:20',t:'Maddeleri sürükleyip bırakarak alt kategorilere taşıyabileyim'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -370,6 +380,7 @@ create policy "notlarim foto oku" on storage.objects for select to authenticated
 create policy "notlarim foto ekle" on storage.objects for insert to authenticated with check (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "notlarim foto sil" on storage.objects for delete to authenticated using (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
 <h2>Şifreler</h2><p><b>Şifreler</b> kategorisi bir ana şifreyle kilitlenir. Şifreler cihazında şifrelenir; eşitleme sunucusuna yalnızca okunamaz hâli gider. İlk girişte ana şifreni belirle; unutursan kayıtlı şifreler geri getirilemez. Kilidi açınca güncel şifre ve kullanıcı adı görünür, <b>Göster</b> ve <b>Kopyala</b> ile kullanırsın. ⋯ › <b>Şifreyi güncelle</b> dediğinde eskisi tarihiyle <b>Önceki şifreler</b>'e geçer. Şifreler 5 dakika işlem yapılmazsa ya da uygulamadan 1 dakika çıkınca kendiliğinden kilitlenir. İçine alt kategoriler (ör. Banka, Sosyal medya) açabilirsin; onlar da kilitlidir.</p>
+<h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
 <h2>Arama</h2><p>Kenar çubuğundaki arama kutusu bütün notlarda arar.</p>
@@ -684,6 +695,40 @@ async function bootClaude(){try{
  if(typeof ref.onSnapshot==='function')ref.onSnapshot(s=>{const r=unpack(s);if(r&&r.by!==me)applyData(r)},()=>{});
 }catch(e){setSync('Yalnızca bu cihazda')}}
 if(GH)bootGH();else bootClaude();
+
+// ---------- maddeleri sürükle-bırak: kategori/alt kategori kutucuğuna, kenar çubuğuna ya da başlıktaki yola bırak; başka maddenin üstüne bırakınca sıra değişir
+let ID=null; // {it,el,x,y,type,timer,active,ghost,target}
+const NODRAG='button,a,input,textarea,label,.chk,.phb,.ib,.pw';
+function idTargetAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
+ const t=el.closest('.tile[data-open]:not(.add),#tree a[data-open],#crumbs a[data-open]');
+ if(t){const cid=t.dataset.open;if(!cid||cid.startsWith('p:'))return null;return{el:t,cid}}
+ const li=el.closest('.list .it[data-id],.creds .cred[data-id],.qcard[data-id]');if(li&&li!==ID.el){const r=li.getBoundingClientRect();return{el:li,item:li.dataset.id,after:y>r.top+r.height/2}}
+ return null}
+function idClear(){document.querySelectorAll('.drop-on,.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-on','drop-before','drop-after'))}
+function idStart(){if(!ID)return;ID.active=true;g=null;ID.el.classList.add('idrag-src');document.body.classList.add('idragging');
+ const gh=document.createElement('div');gh.className='ighost';gh.textContent=(ID.it.text||'Fotoğraflı not').split('\n')[0];document.body.appendChild(gh);ID.ghost=gh;idMove(ID.x,ID.y);
+ try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function idMove(x,y){ID.ghost.style.left=x+'px';ID.ghost.style.top=y+'px';idClear();const t=idTargetAt(x,y);ID.target=t;
+ if(t){if(t.cid)t.el.classList.add('drop-on');else t.el.classList.add(t.after?'drop-after':'drop-before')}}
+function idEnd(cancel){if(!ID)return;clearTimeout(ID.timer);const D=ID;ID=null;if(!D.active)return;
+ D.ghost.remove();D.el.classList.remove('idrag-src');document.body.classList.remove('idragging');idClear();window.__idSuppress=Date.now();
+ const t=D.target,it=D.it;if(cancel||!t)return;
+ if(t.cid){if(t.cid===it.cat)return;if(isSecret(t.cid)!==isSecret(it.cat)){toast(isSecret(it.cat)?'Şifre kayıtları yalnızca Şifreler altına taşınabilir':'Notlar Şifreler bölümüne sürüklenemez; şifre için + Yeni şifre kullan');return}
+  const c=cat(t.cid);snap();it.cat=t.cid;save();toast(`“${c?c.name:''}” kategorisine taşındı`,true);return}
+ const o=S.items.find(x=>x.id===t.item);if(!o||o.cat!==it.cat)return;const arr=S.items;arr.splice(arr.indexOf(it),1);arr.splice(arr.indexOf(o)+(t.after?1:0),0,it);save()}
+document.addEventListener('pointerdown',e=>{if(ID||e.button>0)return;const el=e.target.closest('.list .it[data-id],.creds .cred[data-id],.qcard[data-id]');if(!el||e.target.closest(NODRAG))return;
+ const it=S.items.find(x=>x.id===el.dataset.id);if(!it)return;if(isSecret(it.cat)&&!VKEY)return;
+ ID={it,el,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,type:e.pointerType,active:false};
+ if(e.pointerType!=='mouse')ID.timer=setTimeout(idStart,380)});
+document.addEventListener('pointermove',e=>{if(!ID)return;ID.x=e.clientX;ID.y=e.clientY;const d=Math.hypot(e.clientX-ID.x0,e.clientY-ID.y0);
+ if(!ID.active){if(ID.type==='mouse'){if(d>6)idStart()}else if(d>10){clearTimeout(ID.timer);ID=null}return}
+ idMove(e.clientX,e.clientY)});
+document.addEventListener('pointerup',()=>idEnd(false));
+document.addEventListener('pointercancel',()=>{if(ID&&ID.active)return;idEnd(true)});
+document.addEventListener('touchmove',e=>{if(ID&&ID.active){e.preventDefault();const t=e.touches[0];ID.x=t.clientX;ID.y=t.clientY;idMove(t.clientX,t.clientY)}},{passive:false});
+document.addEventListener('touchend',()=>{if(ID&&ID.active)idEnd(false)});
+document.addEventListener('click',e=>{if(window.__idSuppress&&Date.now()-window.__idSuppress<300){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.list .it,.qcard,.cred'))e.preventDefault()});
 
 // hareketler: soldan sağa kaydır = geri, yukarıdan aşağı çek = yenile
 const STAND=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
