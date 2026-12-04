@@ -182,6 +182,21 @@ nav a b{font-size:calc(16px*var(--k))}
 .tile.drop-on{transform:scale(1.05)!important}
 .it.drop-before{box-shadow:inset 0 3px 0 var(--acc)!important}.it.drop-after{box-shadow:inset 0 -3px 0 var(--acc)!important}
 body.idragging{cursor:grabbing}
+/* kapak fotoğraflı kategori */
+:root .tile.photo{background-image:var(--im)!important;background-size:cover!important;background-position:center!important;background-color:var(--c)!important;color:#fff;overflow:visible}
+.tile.photo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 48%,rgba(0,0,0,.62) 100%);pointer-events:none}
+.tile.photo>*{position:relative;z-index:1}
+.tile.photo .cnt{align-self:flex-start;background:rgba(0,0,0,.42);color:#fff;opacity:1;padding:2px 8px;border-radius:999px;font-size:12px}
+.tile.photo .nm{text-shadow:0 1px 3px rgba(0,0,0,.6)!important;color:#fff}.tile.photo .sb{color:#fff;opacity:.9}
+.tile.photo.only::after{background:linear-gradient(180deg,rgba(0,0,0,.25) 0,rgba(0,0,0,0) 30%)}
+.tile.photo.only .nm,.tile.photo.only .sb{display:none}
+.grid:not(.sm) .tile.photo{min-height:150px}
+nav a i.im{width:22px;height:22px;border-radius:6px;background-size:cover!important;background-position:center!important}
+.cov{display:flex;align-items:center;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.cov .th{width:64px;height:64px;border-radius:12px;background:var(--panel) center/cover no-repeat;border:1px solid var(--line);flex:none}
+.cov .cbtns{display:flex;gap:8px;flex-wrap:wrap}
+.cov label.cbtn{display:inline-flex;align-items:center;cursor:pointer}
+.cov input{display:none}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px dashed var(--line);color:var(--mute);font-weight:600;font-size:15px;margin:0 0 18px}
 .pill:hover{color:var(--ink);border-color:var(--mute)}
 .list:not(.ord) .it .num{display:none}
@@ -320,7 +335,7 @@ function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').style.display=un
 $('#tundo').onclick=()=>{if(!undoData)return;S=JSON.parse(undoData);undoData=null;if(cur&&!cat(cur))cur=null;save();$('#toast').classList.remove('show')};
 
 const GRIP='<span class="grip" aria-label="Sürükle"><svg width="12" height="18" viewBox="0 0 12 18"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg></span>';
-function treeHTML(parent,d){return S.cats.filter(c=>c.parent===parent&&c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}<i style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b><span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
+function treeHTML(parent,d){return S.cats.filter(c=>c.parent===parent&&c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b><span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
 function renderTree(){const qc=cat('quick');const on=x=>x===cur&&!q?'on':'';
  $('#tree').innerHTML=(qc?`<a data-open="quick" class="${on('quick')}"><i style="background:${esc(qc.color)}"></i><b>${esc(qc.name)}</b><span>${items('quick').length||''}</span></a>`:'')+
  `<a data-open="" class="${!cur&&!q?'on':''}"><i style="background:var(--ink)"></i><b>Kategoriler</b></a>`+treeHTML(null,1)+
@@ -365,7 +380,9 @@ const PROMPTS=[
  {d:'29 Kasım 2026 · 15:10',t:'(Ekran görüntüsü: Şifreler › Araba › Hgs sayfası) Daha hoş bir tasarım olabilirdi'},
  {d:'29 Kasım 2026 · 15:12',t:'Renklendirme 3 boyutlu kart görünümü yazı boyutu kart rengi vs gibi tasarımlardan bahsediyorum'},
  {d:'3 Aralık 2026 · 20:20',t:'Maddeleri sürükleyip bırakarak alt kategorilere taşıyabileyim'},
- {d:'3 Aralık 2026 · 23:02',t:'Kategorilerden birini diğerine sürükleyip bırakabileyim'}
+ {d:'3 Aralık 2026 · 23:02',t:'Kategorilerden birini diğerine sürükleyip bırakabileyim'},
+ {d:'5 Aralık 2026 · 02:32',t:'Uygulama kategori ya da alt kategori isimlerini fotoğraf olarak değiştirebileyim.'},
+ {d:'5 Aralık 2026 · 02:32',t:'Hem fotoğraf hem yazı da yapabilirim.'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -382,6 +399,7 @@ create policy "notlarim foto ekle" on storage.objects for insert to authenticate
 create policy "notlarim foto sil" on storage.objects for delete to authenticated using (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
 <h2>Şifreler</h2><p><b>Şifreler</b> kategorisi bir ana şifreyle kilitlenir. Şifreler cihazında şifrelenir; eşitleme sunucusuna yalnızca okunamaz hâli gider. İlk girişte ana şifreni belirle; unutursan kayıtlı şifreler geri getirilemez. Kilidi açınca güncel şifre ve kullanıcı adı görünür, <b>Göster</b> ve <b>Kopyala</b> ile kullanırsın. ⋯ › <b>Şifreyi güncelle</b> dediğinde eskisi tarihiyle <b>Önceki şifreler</b>'e geçer. Şifreler 5 dakika işlem yapılmazsa ya da uygulamadan 1 dakika çıkınca kendiliğinden kilitlenir. İçine alt kategoriler (ör. Banka, Sosyal medya) açabilirsin; onlar da kilitlidir.</p>
 <h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
+<h2>Kategoriye kapak fotoğrafı</h2><p>Kategori ya da alt kategori eklerken veya kategori sayfasındaki ⋯ › <b>Adını / rengini / fotoğrafını değiştir</b>'den <b>Kapak fotoğrafı seç</b>'e bas. Kutucukta adın yerine fotoğraf görünür. <b>Fotoğraf ve ad</b> seçersen ad fotoğrafın altında yazar, <b>Yalnızca fotoğraf</b> seçersen sadece fotoğraf kalır. Kenar çubuğunda küçük fotoğrafla birlikte ad yine görünür.</p>
 <h2>Kategorileri sürükleyip taşımak</h2><p>Bir kategori kutucuğuna basılı tut (bilgisayarda fareyle tut) ve başka bir kategorinin kutucuğuna ya da kenar çubuğundaki adına bırak; o kategorinin alt kategorisi olur, içindeki notlar ve alt kategorileriyle birlikte. Bir alt kategoriyi yeniden ana kategori yapmak için üstteki yolda ya da kenar çubuğunda <b>Kategoriler</b>'in üstüne bırak. Hızlı eklenenler ve Şifreler taşınmaz.</p>
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
@@ -414,7 +432,7 @@ function renderPage(v,cr){cr.innerHTML='';
   v.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(PROMPTS[+b.dataset.cp].t,b));return}
  if(cur==='p:code'){v.innerHTML=`<div class="chead"><h1>Kaynak kodu</h1><button class="cbtn" id="cpsrc">Kopyala</button></div><p class="sub">Uygulamanın tek dosyalık HTML kodu.</p><pre class="src" id="src">Yükleniyor…</pre>`;
   loadSrc().then(t=>{const p=$('#src');if(p)p.textContent=t});$('#cpsrc').onclick=async e=>copy(await loadSrc(),e.currentTarget)}}
-function tile(c){const n=countDeep(c.id),k=kids(c.id).length;return `<button class="tile" style="--c:${esc(c.color)}" data-open="${esc(c.id)}"><span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
+function tile(c){const n=countDeep(c.id),k=kids(c.id).length,ph=okImg(c.img);return `<button class="tile${ph?' photo':''}${ph&&c.show==='photo'?' only':''}" style="--c:${esc(c.color)}${ph?`;--im:${imCss(c.img)}`:''}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}"><span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
 function phHTML(i){const L=i.img||[];if(!L.length)return'';return `<div class="ph">${L.map((x,k)=>`<button class="phb" data-act="photo" data-k="${k}" aria-label="Fotoğrafı aç">${IMGURL[x.p]?`<img src="${esc(IMGURL[x.p])}" alt="" loading="lazy">`:''}</button>`).join('')}</div>`}
 function stamp(i){return i.ut?'güncellendi '+when(i.ut):i.ts?'eklendi '+when(i.ts):''}
 function itemHTML(i,showCat){const c=cat(i.cat),h=host(i.text),quick=i.cat==='quick';
@@ -569,11 +587,23 @@ async function pwHistDlg(it){const P=PLAIN[it.id]||{u:'',p:''};const H=[];for(co
 function dlg(html,bind){$('#box').innerHTML=html;$('#dlg').classList.add('show');bind&&bind($('#box'))}
 function closeDlg(){$('#dlg').classList.remove('show')}
 $('#dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
-function catDlg(title,c,onOk){let col=c?c.color:COLORS[(S.cats.length)%COLORS.length];
- dlg(`<h2>${esc(title)}</h2><form id="cf"><input id="cn" placeholder="Kategori adı" value="${c?esc(c.name):''}" autocomplete="off"><div class="sw">${COLORS.map(x=>`<button type="button" data-c="${x}" style="background:${x}" class="${x===col?'on':''}" aria-label="Renk"></button>`).join('')}</div><div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,b=>{
+const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+const imCss=u=>okImg(u)?`url('${u}')`:'none';
+async function coverFrom(f){let src=null;try{src=await createImageBitmap(f)}catch(e){src=await loadImg(f)}
+ const W=src.width,H=src.height,k=Math.min(1,520/Math.max(W,H)),w=Math.round(W*k),hh=Math.round(H*k);const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(src,0,0,w,hh);return c.toDataURL('image/jpeg',0.78)}
+function catDlg(title,c,onOk){let col=c?c.color:COLORS[(S.cats.length)%COLORS.length],img=c&&okImg(c.img)?c.img:'',show=c&&c.show||'both';
+ const modes=[['both','Fotoğraf ve ad'],['photo','Yalnızca fotoğraf']];
+ dlg(`<h2>${esc(title)}</h2><form id="cf"><input id="cn" placeholder="Kategori adı" value="${c?esc(c.name):''}" autocomplete="off"><div class="sw">${COLORS.map(x=>`<button type="button" data-c="${x}" style="background:${x}" class="${x===col?'on':''}" aria-label="Renk"></button>`).join('')}</div>
+ <div class="cov"><span class="th" id="cth"></span><div class="cbtns"><label class="cbtn">Kapak fotoğrafı seç<input type="file" accept="image/*" id="cfile"></label><button type="button" class="cbtn" id="cdel">Kaldır</button></div></div>
+ <div class="seg" id="cmode" style="margin-top:8px">${modes.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>
+ <div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,b=>{
+  const upd=()=>{b.querySelector('#cth').style.backgroundImage=imCss(img);b.querySelector('#cdel').hidden=!img;b.querySelector('#cmode').hidden=!img;b.querySelectorAll('#cmode button').forEach(x=>x.classList.toggle('on',x.dataset.v===show))};upd();
   b.querySelectorAll('.sw button').forEach(s=>s.onclick=()=>{col=s.dataset.c;b.querySelectorAll('.sw button').forEach(o=>o.classList.toggle('on',o===s))});
-  setTimeout(()=>b.querySelector('#cn').focus(),30);
-  b.querySelector('#cf').onsubmit=e=>{e.preventDefault();const n=b.querySelector('#cn').value.trim();if(!n)return;closeDlg();onOk(n,col)}})}
+  b.querySelector('#cfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{img=await coverFrom(f);upd()}catch(x){toast('Fotoğraf okunamadı')}};
+  b.querySelector('#cdel').onclick=()=>{img='';upd()};
+  b.querySelectorAll('#cmode button').forEach(x=>x.onclick=()=>{show=x.dataset.v;upd()});
+  if(!c)setTimeout(()=>b.querySelector('#cn').focus(),30);
+  b.querySelector('#cf').onsubmit=e=>{e.preventDefault();let n=b.querySelector('#cn').value.trim();if(!n&&!img){b.querySelector('#cn').focus();return}if(!n)n='Fotoğraflı kategori';closeDlg();onOk(n,col,img,show)}})}
 function menu(title,opts){dlg(`<h2>${esc(title)}</h2><div class="menu">${opts.map((o,i)=>`<button data-i="${i}" class="${o.red?'red':''}">${o.dot?`<i style="background:${esc(o.dot)};margin-left:${o.d*16}px"></i>`:''}${esc(o.t)}</button>`).join('')}</div><div class="btns"><button class="gbtn" data-act="cancel">Kapat</button></div>`,b=>b.querySelectorAll('.menu button').forEach(x=>x.onclick=()=>{closeDlg();opts[+x.dataset.i].f()}))}
 function flatCats(parent,d){return S.cats.filter(c=>c.parent===parent).flatMap(c=>[{c,d},...flatCats(c.id,d+1)])}
 function moveDlg(it){const sec=isSecret(it.cat);menu('Nereye taşınsın?',flatCats(null,0).filter(x=>x.c.id!==it.cat&&isSecret(x.c.id)===sec).map(x=>({t:x.c.name,dot:x.c.color,d:x.d,f:()=>{it.cat=x.c.id;it.ts=it.ts||Date.now();save();toast(`“${x.c.name}” kategorisine taşındı`)}})))}
@@ -599,9 +629,11 @@ document.addEventListener('click',e=>{
  else if(act==='menu')openSide();
  else if(act==='refresh')refresh(a);
  else if(act==='cancel')closeDlg();
- else if(act==='newcat')catDlg('Yeni kategori',null,(n,col)=>{const id=uid();S.cats.push({id,name:n,color:col,parent:null});save()});
- else if(act==='newsub')catDlg('Yeni alt kategori',null,(n,col)=>{S.cats.push({id:uid(),name:n,color:col,parent:cur});save()});
- else if(act==='cmenu'){const c=cat(cur);const opts=[{t:'Adını / rengini değiştir',f:()=>catDlg('Kategoriyi düzenle',c,(n,col)=>{c.name=n;c.color=col;save()})}];
+ else if(act==='newcat')catDlg('Yeni kategori',null,(n,col,img,show)=>{const c={id:uid(),name:n,color:col,parent:null};if(img){c.img=img;c.show=show}S.cats.push(c);save()});
+ else if(act==='newsub')catDlg('Yeni alt kategori',null,(n,col,img,show)=>{const c={id:uid(),name:n,color:col,parent:cur};if(img){c.img=img;c.show=show}S.cats.push(c);save()});
+ else if(act==='cmenu'){const c=cat(cur);const setc=(n,col,img,show)=>{c.name=n;c.color=col;if(img){c.img=img;c.show=show}else{delete c.img;delete c.show}save()};
+  const opts=[{t:'Adını / rengini / fotoğrafını değiştir',f:()=>catDlg('Kategoriyi düzenle',c,setc)}];
+  if(okImg(c.img))opts.push({t:c.show==='photo'?'Fotoğrafın üstünde adı göster':'Yalnızca fotoğraf göster',f:()=>{c.show=c.show==='photo'?'both':'photo';save()}},{t:'Kapak fotoğrafını kaldır',f:()=>{delete c.img;delete c.show;save()}});
   if(items(cur).some(i=>i.done))opts.push({t:'Tamamlananları temizle',f:()=>{snap();S.items=S.items.filter(i=>!(i.cat===cur&&i.done));save();toast('Tamamlananlar silindi',true)}});
   if(cur!=='quick')opts.push({t:'Kategoriyi sil',red:1,f:()=>delCat(c)});menu(c.name,opts)}
  else if(act==='lock'){lockVault();toast('Şifreler kilitlendi')}
