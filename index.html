@@ -473,7 +473,8 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 03:04',t:'Fotoğraf yükleme geç oluyor sayfayı yenilediğimde fotoğraf yüklenmedi diyor'},
  {d:'5 Aralık 2026 · 03:15',t:'Kart renkleri için daha çok seçeneğim olsun yazı renk ve boyutlarında kalınlıklarında değişiklik yapabileyim'},
  {d:'5 Aralık 2026 · 11:27',t:'Fotoğraf notu eklediğimde yanına yazı da yazabileyim'},
- {d:'5 Aralık 2026 · 11:29',t:'(Ekran görüntüsü: uzun kategori yolu ve Yenile düğmesi) Burası çok düzensiz görünüyor'}
+ {d:'5 Aralık 2026 · 11:29',t:'(Ekran görüntüsü: uzun kategori yolu ve Yenile düğmesi) Burası çok düzensiz görünüyor'},
+ {d:'5 Aralık 2026 · 11:32',t:'Başka kategoriye taşı yanında başka kategoriye kopyala seçeneği de olsun'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -489,6 +490,7 @@ create policy "notlarim foto oku" on storage.objects for select to authenticated
 create policy "notlarim foto ekle" on storage.objects for insert to authenticated with check (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "notlarim foto sil" on storage.objects for delete to authenticated using (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
 <h2>Şifreler</h2><p><b>Şifreler</b> kategorisi bir ana şifreyle kilitlenir. Şifreler cihazında şifrelenir; eşitleme sunucusuna yalnızca okunamaz hâli gider. İlk girişte ana şifreni belirle; unutursan kayıtlı şifreler geri getirilemez. Kilidi açınca güncel şifre ve kullanıcı adı görünür, <b>Göster</b> ve <b>Kopyala</b> ile kullanırsın. ⋯ › <b>Şifreyi güncelle</b> dediğinde eskisi tarihiyle <b>Önceki şifreler</b>'e geçer. Şifreler 5 dakika işlem yapılmazsa ya da uygulamadan 1 dakika çıkınca kendiliğinden kilitlenir. İçine alt kategoriler (ör. Banka, Sosyal medya) açabilirsin; onlar da kilitlidir.</p>
+<h2>Kopyalamak</h2><p>Bir maddenin ⋯ menüsünde <b>Başka kategoriye kopyala</b> var; seçtiğin kategoriye aynısı (yazısı, fotoğrafları, rengi ve yazı biçimiyle) eklenir, asıl madde yerinde kalır. Aynı kategoriyi seçersen hemen altına bir kopyası gelir. Şifre kayıtları yalnızca Şifreler içine kopyalanır.</p>
 <h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
 <h2>Kategoriye kapak fotoğrafı</h2><p>Kategori ya da alt kategori eklerken veya kategori sayfasındaki ⋯ › <b>Adını / rengini / fotoğrafını değiştir</b>'den <b>Kapak fotoğrafı seç</b>'e bas. Kutucukta adın yerine fotoğraf görünür. <b>Fotoğraf ve ad</b> seçersen ad fotoğrafın altında yazar, <b>Yalnızca fotoğraf</b> seçersen sadece fotoğraf kalır. Kenar çubuğunda küçük fotoğrafla birlikte ad yine görünür.</p>
 <h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Düzenleyicinin üstündeki sekmeler: <b>Kırp</b> (döndür, aynala; <b>Serbest</b> seçince çerçevenin köşelerini ve kenarlarını istediğin gibi sürüklersin; kare, 4:3 gibi oranlarda yakınlaştırıp parmağınla kaydırırsın), <b>Ayarla</b>, <b>Kalem</b> (renk ve kalınlık seçip çiz), <b>Marker</b> (yarı saydam fosforlu kalemle boya) ve <b>Çıkartma</b> (yıldız, ünlem, kalp, ok gibi; seçip fotoğrafa dokun, sürükleyerek taşı, boyutunu değiştir). Çizimlerde <b>Geri al</b> son adımı siler.</p>
@@ -773,7 +775,7 @@ async function editNotePhoto(it,k){const x=(it.img||[])[k];if(!x)return;if(!IMGU
  const r=await sb.storage.from('notlarim').upload(path,blob,{contentType:'image/jpeg',upsert:false});UPLOADING.set(it.id,UPLOADING.get(it.id)-1);if(UPLOADING.get(it.id)<=0)UPLOADING.delete(it.id);
  if(r.error){const i2=it.img.findIndex(y=>y.p===path);if(i2>=0)it.img[i2]=old;render();toast('Kaydedilemedi: '+r.error.message);return}
  it.ut=Date.now();save();toast('Fotoğraf düzenlendi');
- sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
+ if(!pathUsed(x.p))sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
 
 // ---------- Şifreler: ana şifreyle cihazda şifrelenir (AES-GCM); sunucuya yalnızca şifreli hâli gider
 const isSecret=id=>{let c=cat(id);while(c){if(c.secret)return true;c=cat(c.parent)}return false};
@@ -867,6 +869,11 @@ function catDlg(title,c,onOk){let col=c?c.color:COLORS[(S.cats.length)%COLORS.le
   b.querySelector('#cf').onsubmit=e=>{e.preventDefault();let n=b.querySelector('#cn').value.trim();if(!n&&!img){b.querySelector('#cn').focus();return}if(!n)n='Fotoğraflı kategori';closeDlg();onOk(n,col,img,show)}})}
 function menu(title,opts){dlg(`<h2>${esc(title)}</h2><div class="menu">${opts.map((o,i)=>`<button data-i="${i}" class="${o.red?'red':''}">${o.dot?`<i style="background:${esc(o.dot)};margin-left:${o.d*16}px"></i>`:''}${esc(o.t)}</button>`).join('')}</div><div class="btns"><button class="gbtn" data-act="cancel">Kapat</button></div>`,b=>b.querySelectorAll('.menu button').forEach(x=>x.onclick=()=>{closeDlg();opts[+x.dataset.i].f()}))}
 function flatCats(parent,d){return S.cats.filter(c=>c.parent===parent).flatMap(c=>[{c,d},...flatCats(c.id,d+1)])}
+const pathUsed=p=>S.items.some(i=>(i.img||[]).some(x=>x.p===p));
+function copyDlg(it){const sec=isSecret(it.cat);menu('Nereye kopyalansın?',flatCats(null,0).filter(x=>isSecret(x.c.id)===sec).map(x=>({t:x.c.id===it.cat?x.c.name+' (bu kategori)':x.c.name,dot:x.c.color,d:x.d,f:()=>{
+  snap();const cp=JSON.parse(JSON.stringify(it));cp.id=uid();cp.cat=x.c.id;cp.ts=Date.now();cp.done=false;delete cp.ut;delete cp.hist;
+  if(sec&&PLAIN[it.id])PLAIN[cp.id]={...PLAIN[it.id]};
+  if(x.c.id===it.cat)S.items.splice(S.items.indexOf(it)+1,0,cp);else S.items.push(cp);save();toast(`“${x.c.name}” kategorisine kopyalandı`,true)}})))}
 function moveDlg(it){const sec=isSecret(it.cat);menu('Nereye taşınsın?',flatCats(null,0).filter(x=>x.c.id!==it.cat&&isSecret(x.c.id)===sec).map(x=>({t:x.c.name,dot:x.c.color,d:x.d,f:()=>{it.cat=x.c.id;it.ts=it.ts||Date.now();save();toast(`“${x.c.name}” kategorisine taşındı`)}})))}
 function setText(it,t){if(t===it.text)return;(it.hist=it.hist||[]).push({at:it.ut||it.ts||Date.now(),text:it.text});it.text=t;it.ut=Date.now();save()}
 function colorDlg(it){dlg(`<h2>Kart rengi</h2>${swHTML(COLORS,it.color)}<p class="sub" style="margin:8px 0 0">+ ile istediğin herhangi bir rengi seçebilirsin.</p><div class="btns"><button class="gbtn" id="cc0">Kategorinin rengi</button><button class="pbtn" data-act="cancel">Tamam</button></div>`,
@@ -919,7 +926,7 @@ document.addEventListener('click',e=>{
  else if(act==='crumbmore'){menu('Üst kategoriler',CRMID.map((x,d)=>({t:x.name,dot:x.color,d,f:()=>open(x.id)})))}
  else if(act==='pvprev'||act==='pvnext'){const P=pvAt;if(!P)return;const n=P.it.img.length;openPhoto(P.it,(P.k+(act==='pvnext'?1:-1)+n)%n)}
  else if(act==='pvedit'){const P=pvAt;if(!P)return;closePhoto();editNotePhoto(P.it,P.k)}
- else if(act==='pvdel'){const P=pvAt;if(!P)return;const x=P.it.img[P.k];P.it.img.splice(P.k,1);P.it.ut=Date.now();closePhoto();save();toast('Fotoğraf silindi');if(sb&&USER&&x)sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
+ else if(act==='pvdel'){const P=pvAt;if(!P)return;const x=P.it.img[P.k];P.it.img.splice(P.k,1);P.it.ut=Date.now();closePhoto();save();toast('Fotoğraf silindi');if(sb&&USER&&x&&!pathUsed(x.p))sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
  else if(!it)return;
  else if(act==='toggle'){it.done=!it.done;save()}
  else if(act==='photo')openPhoto(it,+a.dataset.k);
@@ -928,11 +935,11 @@ document.addEventListener('click',e=>{
  else if(act==='move')moveDlg(it);
  else if(act==='imenu'&&isSecret(it.cat)){if(!VKEY)return;const opts=[{t:'Şifreyi / bilgileri güncelle',f:()=>pwDlg(it)},{t:'Adını değiştir',f:()=>labelDlg(it)}];
   if(it.hist&&it.hist.length)opts.push({t:`Önceki şifreler (${it.hist.length})`,f:()=>pwHistDlg(it)});
-  opts.push({t:'Başka şifre kategorisine taşı',f:()=>moveDlg(it)},{t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)},{t:'Sil',red:1,f:()=>delItem(it)});menu(it.text,opts)}
+  opts.push({t:'Başka şifre kategorisine taşı',f:()=>moveDlg(it)},{t:'Kopyala',f:()=>copyDlg(it)},{t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)},{t:'Sil',red:1,f:()=>delItem(it)});menu(it.text,opts)}
  else if(act==='pwshow'){REVEAL.has(it.id)?REVEAL.delete(it.id):REVEAL.add(it.id);touchVault();render()}
  else if(act==='pwcopy'){const P=PLAIN[it.id];if(P){touchVault();copyTxt(P.p,a,'Kopyalandı')}}
  else if(act==='ucopy'){const P=PLAIN[it.id];if(P&&P.u){touchVault();copyTxt(P.u,a,'Kopyalandı')}}
- else if(act==='imenu'){const opts=[{t:'Düzenle',f:()=>editDlg(it)},{t:'Başka kategoriye taşı',f:()=>moveDlg(it)}];
+ else if(act==='imenu'){const opts=[{t:'Düzenle',f:()=>editDlg(it)},{t:'Başka kategoriye taşı',f:()=>moveDlg(it)},{t:'Başka kategoriye kopyala',f:()=>copyDlg(it)}];
   if(it.hist&&it.hist.length)opts.splice(1,0,{t:`Geçmiş (${it.hist.length} önceki sürüm)`,f:()=>histDlg(it)});
   opts.splice(1,0,{t:'Fotoğraf ekle',f:()=>{phTarget=it;$('#gph').click()}},{t:'Kart rengi',f:()=>colorDlg(it)},{t:'Yazı biçimi (renk, boyut, kalınlık)',f:()=>fmtDlg(it)});
   if(it.cat!=='quick')opts.push({t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)});
