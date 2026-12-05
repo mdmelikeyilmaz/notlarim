@@ -206,9 +206,12 @@ nav a b{font-size:calc(16px*var(--k))}
 body.idragging{cursor:grabbing}
 /* sabitleme ve sıralama */
 .tile .pinic{position:absolute;right:10px;top:10px;width:18px;height:18px;opacity:.75;z-index:2}
+.tile .pinic+.cnt{padding-right:24px}
+.grid.sm{row-gap:14px}:root .tile.sub{margin-top:0}
 .tile.photo .pinic{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 nav a .pinic{width:13px;height:13px;opacity:.55;flex:none}
 .tile.drop-before{box-shadow:-6px 0 0 var(--acc)!important}.tile.drop-after{box-shadow:6px 0 0 var(--acc)!important}
+.lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.lblrow .lbl{margin:0}
 .hbar{display:flex;gap:8px;margin:-6px 0 16px;flex-wrap:wrap}
 .ordl{list-style:none;margin:0;padding:0;max-height:60vh;overflow-y:auto}
 .ordl li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -542,7 +545,8 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 11:32',t:'Başka kategoriye taşı yanında başka kategoriye kopyala seçeneği de olsun'},
  {d:'5 Aralık 2026 · 11:48',t:'(Ekran görüntüsü: iPhone Notlar sayfası) Fotoğrafı çeker çekmez düzenleyebileyim, fotoğraf netleyebileyim, alt kategorinin ana kategoriden farklı olduğu belli olsun, bir notun üzerine bastığımda görseldeki gibi bir sayfa açılsın eklediğim notları sadece madde madde değil de bu sayfaya yazılmış not veya yapıştırılmış fotoğraf olarak bütün halinde görüp düzenleyebileyim'},
  {d:'5 Aralık 2026 · 11:48',t:'Notun üzerine tıkladığımda not açılsın yani'},
- {d:'5 Aralık 2026 · 11:56',t:'Kategorilerin sıralamasını istediğim gibi değiştirebileyim bazı kategorileri sabitleyebileyim'}
+ {d:'5 Aralık 2026 · 11:56',t:'Kategorilerin sıralamasını istediğim gibi değiştirebileyim bazı kategorileri sabitleyebileyim'},
+ {d:'5 Aralık 2026 · 12:01',t:'Benzer şekilde alt kategorilerde sıralayabilir'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -568,7 +572,7 @@ create policy "notlarim foto sil" on storage.objects for delete to authenticated
 <p><b>İşaretli yazıyı madde yapmak:</b> Not fotoğrafında Marker ile bir ya da birkaç yazının üstünü boya, sonra <b>İşaretli yazıyı madde olarak ekle</b>'ye bas. Boyadığın her yazı okunur ve aynı kategoriye, fotoğraflı notun hemen altına ayrı bir madde olarak eklenir. <b>Tüm yazıyı oku</b> fotoğraftaki bütün yazıyı tek bir madde yapar. Türkçe ve İngilizce okur; ilk kullanımda okuma dosyaları indirildiği için birkaç saniye sürebilir. Okunan yazıyı kontrol et; el yazısında ve bulanık fotoğraflarda hata yapabilir.</p>
 <p><b>Ayarla</b> sekmesinde parlaklık, kontrast, doygunluk ve sıcaklığı kaydırıcılarla değiştirir ya da Canlı, Siyah-beyaz, Sıcak, Soğuk, Soluk filtrelerinden birini seçersin. <b>Sıfırla</b> her şeyi geri alır; <b>Kaydet</b> deyince yeni hâli kaydedilir.</p>
 <h2>Kategorileri sürükleyip taşımak</h2><p>Bir kategori kutucuğuna basılı tut (bilgisayarda fareyle tut) ve başka bir kategorinin kutucuğuna ya da kenar çubuğundaki adına bırak; o kategorinin alt kategorisi olur, içindeki notlar ve alt kategorileriyle birlikte. Bir alt kategoriyi yeniden ana kategori yapmak için üstteki yolda ya da kenar çubuğunda <b>Kategoriler</b>'in üstüne bırak. Hızlı eklenenler ve Şifreler taşınmaz.</p>
-<h2>Kategorileri sıralamak ve sabitlemek</h2><p>Kategoriler sayfasındaki <b>⇅ Sırala ve sabitle</b> düğmesi bir liste açar: oklarla sırayı değiştirir, raptiye ile istediğin kategorileri en başa sabitlersin. Sabitlenen kategoriler kutucukta ve kenar çubuğunda raptiye simgesiyle görünür ve her zaman en başta durur. Bir kategori kutucuğunu basılı tutup başka bir kutucuğun <b>sol ya da sağ kenarına</b> bırakırsan sırası değişir (kırmızı çizgi nereye gideceğini gösterir); <b>ortasına</b> bırakırsan onun alt kategorisi olur. Kategori sayfasındaki ⋯ menüsünde de <b>En başa sabitle</b>, <b>Sırasını değiştir</b> ve <b>Alt kategorileri sırala ve sabitle</b> var.</p>
+<h2>Kategorileri sıralamak ve sabitlemek</h2><p>Kategoriler sayfasındaki <b>⇅ Sırala ve sabitle</b> düğmesi bir liste açar: oklarla sırayı değiştirir, raptiye ile istediğin kategorileri en başa sabitlersin. Sabitlenen kategoriler kutucukta ve kenar çubuğunda raptiye simgesiyle görünür ve her zaman en başta durur. Bir kategori kutucuğunu basılı tutup başka bir kutucuğun <b>sol ya da sağ kenarına</b> bırakırsan sırası değişir (kırmızı çizgi nereye gideceğini gösterir); <b>ortasına</b> bırakırsan onun alt kategorisi olur. Alt kategoriler de aynı şekilde sıralanır: bir kategorinin sayfasında “Alt kategoriler” başlığının yanındaki <b>⇅ Sırala ve sabitle</b> düğmesiyle ya da alt kategori kutucuklarını birbirinin kenarına sürükleyerek. Kategori sayfasındaki ⋯ menüsünde de <b>En başa sabitle</b>, <b>Sırasını değiştir</b> ve <b>Alt kategorileri sırala ve sabitle</b> var.</p>
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
 <h2>Arama</h2><p>Kenar çubuğundaki arama kutusu bütün notlarda arar.</p>
@@ -637,7 +641,7 @@ function render(){
  const ks=kids(cur);const ord=quick?[...its].sort((a,b)=>b.ts-a.ts):its;
  const pc=c.parent?cat(c.parent):null;
  v.innerHTML=(pc?`<p class="sublbl"><i style="background:${esc(pc.color)}"></i>Alt kategori · ${esc(pc.name)} içinde</p>`:'')+`<div class="chead"><h1>${esc(c.name)}</h1><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
-  (quick?'':(ks.length?`<p class="lbl">Alt kategoriler</p><div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
+  (quick?'':(ks.length?`<div class="lblrow"><p class="lbl">Alt kategoriler</p>${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala ve sabitle</button>`:''}</div><div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
   `<form class="addf" id="addf"><input id="addi" placeholder="${esc(PH[p[0].id]||'Yeni madde ekle')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
   (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:`<div class="empty">${quick?'Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.':'Henüz madde yok. Yukarıdan ekleyebilirsin.'}</div>`);
  $('#addf').onsubmit=e=>{e.preventDefault();const t=$('#addi').value.trim();if(!t)return;S.items.push({id:uid(),cat:cur,text:t,done:false,ts:Date.now()});save();$('#addi').focus()};
@@ -952,7 +956,7 @@ function renderVault(v,cr){const c=cat(cur),p=path(cur),ks=kids(cur),its=items(c
    catch(x){er.style.color='var(--acc)';er.textContent='Ana şifre hatalı.'}};return}
  if(secItems().some(i=>!PLAIN[i.id]||PLAIN[i.id].v!==i.sec.ct))decryptAll();
  if(plainSec().length){migratePlain();return}
- const sub=ks.length?`<p class="lbl">Alt kategoriler</p><div class="grid sm">${ks.map(tile).join('')}</div>`:'';
+ const sub=ks.length?`<div class="lblrow"><p class="lbl">Alt kategoriler</p>${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala ve sabitle</button>`:''}</div><div class="grid sm">${ks.map(tile).join('')}</div>`:'';
  v.innerHTML=html+`<div class="vbar"><button class="pbtn" data-act="newpw">+ Yeni şifre</button><button class="pill" data-act="newsub">+ Alt kategori</button></div>`+sub+
  (its.length?`<div class="creds">${its.map(credHTML).join('')}</div>`:`<div class="empty">${ks.length?'Bu sayfada şifre kaydı yok; alt kategorilere bak ya da yeni ekle.':'Henüz şifre kaydı yok. <b>+ Yeni şifre</b> ile ekle.'}</div>`);
 }
@@ -1071,6 +1075,7 @@ document.addEventListener('click',e=>{
  else if(act==='newpw')newPwDlg();
  else if(act==='pvclose')closePhoto();
  else if(act==='order')orderDlg(null);
+ else if(act==='ordersub')orderDlg(cur);
  else if(act==='crumbmore'){menu('Üst kategoriler',CRMID.map((x,d)=>({t:x.name,dot:x.color,d,f:()=>open(x.id)})))}
  else if(act==='pvprev'||act==='pvnext'){const P=pvAt;if(!P)return;const n=P.it.img.length;openPhoto(P.it,(P.k+(act==='pvnext'?1:-1)+n)%n)}
  else if(act==='pvedit'){const P=pvAt;if(!P)return;closePhoto();editNotePhoto(P.it,P.k)}
