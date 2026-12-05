@@ -210,6 +210,7 @@ body.idragging{cursor:grabbing}
 :root .tile.sub .fic svg{width:18px;height:18px}
 :root .tile.sub .cnt::before{content:""!important}
 .lblrow{flex-wrap:wrap}
+.lhead{display:flex;align-items:center;gap:2px;min-width:0}.lhead .ghost{margin-left:4px}
 .ghost{min-height:34px;padding:0 10px;border-radius:9px;color:var(--mute);font-weight:600;font-size:14px;background:none}
 .ghost:hover{background:var(--panel);color:var(--ink)}
 form.addf.soft{gap:6px;padding:2px 0 8px}
@@ -257,6 +258,11 @@ form.addf.soft:has(#addi:not(:placeholder-shown)) .pbtn{display:inline-flex;alig
 .tile .pinic+.cnt{padding-right:24px}
 .grid.sm{row-gap:14px}:root .tile.sub{margin-top:0}
 .tile.photo .pinic{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+nav a .tg{width:34px;height:34px;margin-right:-6px;border-radius:8px;display:grid;place-items:center;color:var(--mute);flex:none}
+nav a .tg:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+nav a .tg svg{width:16px;height:16px;transition:transform .15s}nav a .tg.op svg{transform:rotate(90deg)}
+nav a.on .tg{color:inherit}nav a .tgsp{width:28px;flex:none}
+@media(prefers-reduced-motion:reduce){nav a .tg svg{transition:none}}
 nav a .pinic{width:13px;height:13px;opacity:.55;flex:none}
 .tile.drop-before{box-shadow:-6px 0 0 var(--acc)!important}.tile.drop-after{box-shadow:6px 0 0 var(--acc)!important}
 .lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}.lblrow .lbl{margin:0}
@@ -557,10 +563,17 @@ function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').style.display=un
 $('#tundo').onclick=()=>{if(!undoData)return;S=JSON.parse(undoData);undoData=null;if(cur&&!cat(cur))cur=null;save();$('#toast').classList.remove('show')};
 
 const GRIP='<span class="grip" aria-label="Sürükle"><svg width="12" height="18" viewBox="0 0 12 18"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg></span>';
-function treeHTML(parent,d){return kids(parent).filter(c=>c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${d>1?'nest ':''}${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b>${c.pin?PINSVG:''}<span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
+// Kenar çubuğu: alt kategorisi olanlar açılır kapanır (açık olanlar bu cihazda hatırlanır; bulunduğun kategorinin yolu kendiliğinden açılır)
+let TOPEN=new Set();try{TOPEN=new Set(JSON.parse(localStorage.getItem('notlarim-tree')||'["__root"]'))}catch(e){TOPEN=new Set(['__root'])}
+const TCLOSE=new Set();
+const tSave=()=>{try{localStorage.setItem('notlarim-tree',JSON.stringify([...TOPEN]))}catch(e){}};
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function onPath(id){let c=cur&&cat(cur);while(c){if(c.parent===id)return true;c=cat(c.parent)}return false}
+function treeHTML(parent,d){return kids(parent).filter(c=>c.id!=='quick').map(c=>{const hk=kids(c.id).length>0,op=hk&&(TOPEN.has(c.id)||(onPath(c.id)&&!TCLOSE.has(c.id)));
+ return `<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${d>1?'nest ':''}${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b>${c.pin?PINSVG:''}<span>${countDeep(c.id)||''}</span>${hk?`<button class="tg${op?' op':''}" data-tg="${esc(c.id)}" aria-label="${op?'Alt kategorileri gizle':'Alt kategorileri göster'}" aria-expanded="${op}">${CHEV}</button>`:'<span class="tgsp"></span>'}</a>`+(op?treeHTML(c.id,d+1):'')}).join('')}
 function renderTree(){const qc=cat('quick');const on=x=>x===cur&&!q?'on':'';
  $('#tree').innerHTML=(qc?`<a data-open="quick" class="${on('quick')}"><i style="background:${esc(qc.color)}"></i><b>${esc(qc.name)}</b><span>${items('quick').length||''}</span></a>`:'')+
- `<a data-open="" class="${!cur&&!q?'on':''}"><i style="background:var(--ink)"></i><b>Kategoriler</b></a>`+treeHTML(null,1)+
+ `<a data-open="" class="${!cur&&!q?'on':''}"><i style="background:var(--ink)"></i><b>Kategoriler</b><button class="tg${TOPEN.has('__root')?' op':''}" data-tg="__root" aria-label="Kategorileri göster/gizle">${CHEV}</button></a>`+(TOPEN.has('__root')?treeHTML(null,1):'')+
  `<div class="sec">Ayarlar</div><a data-open="p:look" class="${on('p:look')}"><i style="background:linear-gradient(135deg,#ffd84d,#ff9f8a,#7cc4ff)"></i><b>Görünüm</b></a><div class="sec">Yardım</div><a data-open="p:guide" class="${on('p:guide')}"><i style="background:var(--line)"></i><b>Kullanım kılavuzu</b></a><a data-open="p:prompts" class="${on('p:prompts')}"><i style="background:var(--line)"></i><b>Prompt listesi</b><span>${PROMPTS.length}</span></a><a data-open="p:code" class="${on('p:code')}"><i style="background:var(--line)"></i><b>Kaynak kodu</b></a><a data-open="p:backup" class="${on('p:backup')}"><i style="background:var(--line)"></i><b>Yedek</b></a>`}
 
 // sürükleyerek sıralama (fare ve dokunmatik)
@@ -572,7 +585,9 @@ window.addEventListener('pointermove',e=>{if(!dragId)return;e.preventDefault();c
  const arr=S.cats;arr.splice(arr.indexOf(me),1);let k=arr.indexOf(tg)+(after?1:0);arr.splice(k,0,me);dragMoved=true;renderTree()},{passive:false});
 const endDrag=()=>{if(!dragId)return;dragId=null;document.body.classList.remove('dragging');if(dragMoved)save();else renderTree();setTimeout(()=>dragMoved=false,0)};
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
-$('#tree').addEventListener('click',e=>{if(e.target.closest('.grip')||dragMoved){e.stopPropagation();e.preventDefault()}},true);
+$('#tree').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){e.stopPropagation();e.preventDefault();const id=t.dataset.tg,isOpen=t.classList.contains('op');
+  if(isOpen){TOPEN.delete(id);TCLOSE.add(id)}else{TOPEN.add(id);TCLOSE.delete(id)}tSave();renderTree();return}
+ if(e.target.closest('.grip')||dragMoved){e.stopPropagation();e.preventDefault()}},true);
 
 const PROMPTS=[
  {d:'29 Kasım 2026 · 02:44',t:'Telefon ve bolgisayar için not alma uygulaması istiyorum, basit olacak, solda sidebar olacak, kısa notlar, maddeler ekleyebileceğim, mesela telefonun ana ekranına eklediğim sonradan izlemek ya da açmak istediğim web sayfalarını kaydedeceğim okumak istediğim kitap isimlerini izlemek istediğim film isimlerini, sporda Egzersiz sıramı kaydedeceğim, bir hızlı not klasörü olacak, uygulama ilk açılırken hızlı not kutusuyla  açılacak, hızlıca bir şey eklemek istersem yazıp çıkacağım, bu kutudan  çarpı yla çıktığımda kategoriler ekranı açılacak kategoriler den biri hızlı eklenenler olacak buraya bastığımda hızlı yazdığım notlar ayrı ayrı duracak geri geldiğimde kitaplar filmler gibi kategoriler olacak kategorilere alt kategoriler ekleyebilecegim kutucuklar şeklinde tasarım olsun'},
@@ -634,7 +649,9 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 12:35',t:'(Ekran görüntüsü: Stres yönetimi alt kategorisi sayfası) Burası da karışık.'},
  {d:'5 Aralık 2026 · 12:45',t:'(Ekran görüntüsü: alt kategoriler liste görünümü) Bütün alt kategoriler böyle görünsün kategori ismi büyük simge olacaksa da küçük üstünde tekrar alt kategori yazması gerekmiyor zaten üst kategorisinin ismi yukarıda yazıyor'},
  {d:'5 Aralık 2026 · 12:50',t:'(Ekran görüntüsü) Buralardaki alt kategori ekle ya da not ekle kısımları daha az dikkat çekici olursa daha sade ve temiz görünebilir.'},
- {d:'5 Aralık 2026 · 12:51',t:'Devam et'}
+ {d:'5 Aralık 2026 · 12:51',t:'Devam et'},
+ {d:'5 Aralık 2026 · 12:52',t:'Sol Sidebarda kategori ve alt kategoriler açılır kapanır olsun tıklayınca alt kategorileri görebileyim'},
+ {d:'5 Aralık 2026 · 12:53',t:'Ekle seçeneği başlığın yanında olsun'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -663,6 +680,7 @@ create policy "notlarim foto sil" on storage.objects for delete to authenticated
 <h2>Alt kategori mi, not mu?</h2><p>Bir kategoriye girince önce <b>Alt kategoriler</b> bölümü, altında çizgiyle ayrılmış <b>Notlar</b> bölümü gelir; başlıklarda kaç tane olduğu yazar. Alt kategoriler köşesinde renkli klasör simgesi ve “Alt kategori” yazısıyla, dokununca içine girilen kutucuklardır. Notların solunda işaretleme yuvarlağı vardır; dokununca not açılır.</p>
 <h2>Kart ya da liste görünümü</h2><p>Kategoriler sayfasında <b>Kart</b> / <b>Liste</b> düğmesiyle kategorileri büyük kutucuklar ya da alt alta satırlar olarak görürsün. Bir kategorinin sayfasında “Alt kategoriler” başlığının yanında aynı düğme alt kategoriler için ayrıca seçilir. Görünüm sayfasından da değiştirebilirsin. Liste görünümünde bir satırı başka bir satırın üst ya da alt kenarına bırakınca sırası değişir, ortasına bırakınca onun alt kategorisi olur.</p>
 <h2>Kategorileri sıralamak ve sabitlemek</h2><p>Kategoriler sayfasındaki <b>⇅ Sırala ve sabitle</b> düğmesi bir liste açar: oklarla sırayı değiştirir, raptiye ile istediğin kategorileri en başa sabitlersin. Sabitlenen kategoriler kutucukta ve kenar çubuğunda raptiye simgesiyle görünür ve her zaman en başta durur. Bir kategori kutucuğunu basılı tutup başka bir kutucuğun <b>sol ya da sağ kenarına</b> bırakırsan sırası değişir (kırmızı çizgi nereye gideceğini gösterir); <b>ortasına</b> bırakırsan onun alt kategorisi olur. Alt kategoriler de aynı şekilde sıralanır: bir kategorinin sayfasında “Alt kategoriler” başlığının yanındaki <b>⇅ Sırala ve sabitle</b> düğmesiyle ya da alt kategori kutucuklarını birbirinin kenarına sürükleyerek. Kategori sayfasındaki ⋯ menüsünde de <b>En başa sabitle</b>, <b>Sırasını değiştir</b> ve <b>Alt kategorileri sırala ve sabitle</b> var.</p>
+<h2>Kenar çubuğunda açılır kapanır kategoriler</h2><p>Kenar çubuğunda alt kategorisi olan her kategorinin sağında küçük bir ok vardır. Oka dokununca alt kategorileri açılır, tekrar dokununca kapanır; kategorinin adına dokununca o kategori açılır. Bulunduğun kategorinin üst kategorileri kendiliğinden açık durur. “Kategoriler”in yanındaki ok bütün listeyi açıp kapatır.</p>
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
 <h2>Arama</h2><p>Kenar çubuğundaki arama kutusu bütün notlarda arar.</p>
@@ -736,8 +754,8 @@ function render(){
  const ph=okImg(c.img),showIc=ph||pc;
  const ic=showIc?`<span class="chimg" style="--c:${esc(c.color)}${ph?`;background-image:${imCss(c.img)}`:''}">${ph?'':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>'}</span>`:'';
  v.innerHTML=`<div class="chead">${ic}<div class="chtx2"><h1${hl}>${esc(c.name)}</h1></div><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
-  (quick?'':(ks.length?`<div class="lblrow"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}<button class="ghost" data-act="newsub" aria-label="Alt kategori ekle">+ Ekle</button></div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}</div>`:`<button class="ghost" data-act="newsub" style="margin:0 0 6px -10px">+ Alt kategori ekle</button>`))+
-  (quick?'':`<div class="lblrow notesh"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Notlar <em>${ord.length}</em></p></div>`)+
+  (quick?'':(ks.length?`<div class="lblrow"><div class="lhead"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><button class="ghost" data-act="newsub" aria-label="Alt kategori ekle">+ Ekle</button></div><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}</div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}</div>`:`<button class="ghost" data-act="newsub" style="margin:0 0 6px -10px">+ Alt kategori ekle</button>`))+
+  (quick?'':`<div class="lblrow notesh"><div class="lhead"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Notlar <em>${ord.length}</em></p><button class="ghost" data-act="focusadd" aria-label="Not ekle">+ Ekle</button></div></div>`)+
   `<form class="addf soft" id="addf"><input id="addi" placeholder="${esc(p.length===1&&PH[p[0].id]||'Yeni not yaz')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
   (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:(quick?'<div class="empty">Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.</div>':'<p class="empty2">Henüz not yok.</p>'));
  $('#addf').onsubmit=e=>{e.preventDefault();const t=$('#addi').value.trim();if(!t)return;S.items.push({id:uid(),cat:cur,text:t,done:false,ts:Date.now()});save();$('#addi').focus()};
@@ -746,7 +764,7 @@ function render(){
 }
 
 let depth=0;
-function open(id,fromHist){id=id||null;const same=id===cur&&!q;cur=id;q='';$('#q').value='';closeSide();render();window.scrollTo(0,0);
+function open(id,fromHist){id=id||null;try{TCLOSE.clear()}catch(e){}const same=id===cur&&!q;cur=id;q='';$('#q').value='';closeSide();render();window.scrollTo(0,0);
  if(!fromHist&&!same){depth++;try{history.pushState({cur:id,d:depth,seen:1},'')}catch(e){}}}
 function closeOverlays(){let c=false;if(NP&&!$('#ed').classList.contains('show')&&!$('#pv').classList.contains('show')&&!$('#dlg').classList.contains('show')){closeNP();return true}if($('#ed').classList.contains('show')){edFinish(false);return true}if($('#pv').classList.contains('show')){closePhoto();return true}if($('#dlg').classList.contains('show')){closeDlg();c=true}
  if($('#quick').classList.contains('show')){saveQuick();$('#quick').classList.remove('show');c=true}
@@ -764,7 +782,7 @@ $('#q').oninput=e=>{q=e.target.value.trim();render()};
 
 function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').focus(),30)}
 // Yenile: önce notları çeker (hızlı). Uygulamanın yeni sürümü varsa yalnızca o zaman sayfayı yeniden yükler.
-const APPVER='29';
+const APPVER='30';
 async function newerVersion(){if(!GH)return false;try{const r=await Promise.race([fetch('version.txt?t='+Date.now(),{cache:'no-store'}),new Promise((_,no)=>setTimeout(()=>no(),4000))]);if(!r.ok)return false;const v=(await r.text()).trim();return !!v&&v!==APPVER}catch(e){return false}}
 function updateNow(){try{localStorage.setItem('notlarim-reload',Date.now());sessionStorage.setItem('notlarim-cur',cur||'')}catch(e){}
  (async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())})()}
@@ -1106,7 +1124,7 @@ function renderVault(v,cr){const c=cat(cur),p=path(cur),ks=kids(cur),its=items(c
    catch(x){er.style.color='var(--acc)';er.textContent='Ana şifre hatalı.'}};return}
  if(secItems().some(i=>!PLAIN[i.id]||PLAIN[i.id].v!==i.sec.ct))decryptAll();
  if(plainSec().length){migratePlain();return}
- const sub=ks.length?`<div class="lblrow"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}</div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}</div>`:'';
+ const sub=ks.length?`<div class="lblrow"><div class="lhead"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><button class="ghost" data-act="newsub" aria-label="Alt kategori ekle">+ Ekle</button></div><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}</div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}</div>`:'';
  v.innerHTML=html+`<div class="vbar"><button class="pbtn" data-act="newpw">+ Yeni şifre</button><button class="pill" data-act="newsub">+ Alt kategori</button></div>`+sub+
  (its.length?`<div class="creds">${its.map(credHTML).join('')}</div>`:`<div class="empty">${ks.length?'Bu sayfada şifre kaydı yok; alt kategorilere bak ya da yeni ekle.':'Henüz şifre kaydı yok. <b>+ Yeni şifre</b> ile ekle.'}</div>`);
 }
@@ -1227,6 +1245,7 @@ document.addEventListener('click',e=>{
  else if(act==='pvclose')closePhoto();
  else if(act==='order')orderDlg(null);
  else if(act==='ordersub')orderDlg(cur);
+ else if(act==='focusadd'){const x=$('#addi');if(x){x.scrollIntoView({block:'center',behavior:'smooth'});x.focus()}}
  else if(act==='crumbmore'){menu('Üst kategoriler',CRMID.map((x,d)=>({t:x.name,dot:x.color,d,f:()=>open(x.id)})))}
  else if(act==='pvprev'||act==='pvnext'){const P=pvAt;if(!P)return;const n=P.it.img.length;openPhoto(P.it,(P.k+(act==='pvnext'?1:-1)+n)%n)}
  else if(act==='pvedit'){const P=pvAt;if(!P)return;closePhoto();editNotePhoto(P.it,P.k)}
