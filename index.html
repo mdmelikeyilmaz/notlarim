@@ -204,6 +204,42 @@ nav a b{font-size:calc(16px*var(--k))}
 .tile.drop-on{transform:scale(1.05)!important}
 .it.drop-before{box-shadow:inset 0 3px 0 var(--acc)!important}.it.drop-after{box-shadow:inset 0 -3px 0 var(--acc)!important}
 body.idragging{cursor:grabbing}
+/* alt kategoriler ana kategorilerden ayrı görünsün */
+:root .tile.sub{border-radius:14px!important;min-height:92px;background:color-mix(in srgb,var(--c) 30%,var(--card))!important;border:1.5px solid color-mix(in srgb,var(--c) 70%,#000 0%);border-left:7px solid var(--c);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 14px -10px rgba(0,0,0,.3)!important;transform:none!important;color:var(--ink)}
+:root .tile.sub::before{display:none}
+:root .tile.sub .nm{font-size:calc(16px*var(--k));text-shadow:none!important}
+:root .tile.sub .cnt::before{content:"↳ alt kategori · ";font-weight:600}
+:root .tile.sub.photo{border-left:7px solid var(--c);color:#fff}
+.sublbl{margin:2px 0 -12px;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.sublbl i{width:10px;height:10px;border-radius:3px;display:inline-block}
+nav a.nest{min-height:34px;margin-left:8px;border-left:1.5px solid var(--line);border-radius:0 9px 9px 0}
+nav a.nest b{font-size:calc(14px*var(--k));color:var(--mute);font-weight:500}nav a.nest.on b{color:inherit}
+nav a.nest i{width:8px;height:8px;border-radius:50%}
+/* not sayfası */
+#dlg{z-index:30}#pv{z-index:31}.toast{z-index:45!important}
+#np{z-index:28;background:var(--bg);padding:0;overflow:hidden;display:none}
+#np.show{display:flex;flex-direction:column}
+#np .npb{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;flex:none}
+#np .npb .sp{flex:1}
+#np .nb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:0 4px 14px -6px rgba(0,0,0,.25);color:var(--ink)}
+#np .nb svg{width:22px;height:22px}
+#np .ngrp{display:flex;align-items:center;gap:4px;padding:0 6px;height:48px;border-radius:999px;background:var(--card);box-shadow:0 4px 14px -6px rgba(0,0,0,.25)}
+#np .ngrp button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}#np .ngrp svg{width:22px;height:22px}
+#np .nb.ok{background:#d9b23c;color:#fff}
+#np .npm{padding:0 22px;font-size:13px;color:var(--mute);flex:none}
+#np .scr{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 22px 120px}
+#npe{outline:none;min-height:60vh;font-size:calc(18px*var(--k));line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:#d9b23c;-webkit-user-select:text;user-select:text}
+#npe:empty::before{content:"Yaz…";color:var(--mute)}
+#npe figure{margin:10px 0;position:relative;display:block;max-width:100%}
+#npe figure img{display:block;max-width:100%;max-height:70vh;border-radius:12px;box-shadow:0 4px 14px -8px rgba(0,0,0,.4)}
+#npe figure.up::after{content:"yükleniyor…";position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px}
+#npe figure.sel img{outline:3px solid #d9b23c;outline-offset:2px}
+#np .npt{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;max-width:620px;margin:0 auto;height:58px;border-radius:999px;background:var(--card);box-shadow:0 8px 24px -8px rgba(0,0,0,.35);z-index:2}
+#np .npt button,#np .npt label{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+#np .npt svg{width:24px;height:24px}#np .npt input{display:none}
+#np .npt .aa{font-weight:600;font-size:20px}
+/* fotoğraflı not penceresi: düzenle düğmesi */
+.pnp figure{margin:0;position:relative;flex:none}.pnp figure button{position:absolute;left:4px;right:4px;bottom:4px;min-height:28px;border-radius:8px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700}
 /* fotoğraf düzenleyici */
 #ed{z-index:32;background:#111214;color:#f1f0ec;padding:calc(10px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
 #ed .eb{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:720px;margin:0 auto 10px}
@@ -342,6 +378,7 @@ html,body{overscroll-behavior-y:contain}
    <div class="row"><span>Kontrast</span><input type="range" data-adj="c" min="-50" max="50" value="0"><em class="val"></em></div>
    <div class="row"><span>Doygunluk</span><input type="range" data-adj="s" min="-100" max="100" value="0"><em class="val"></em></div>
    <div class="row"><span>Sıcaklık</span><input type="range" data-adj="w" min="-50" max="50" value="0"><em class="val"></em></div>
+   <div class="row"><span>Netlik</span><input type="range" data-adj="n" min="0" max="100" value="0"><em class="val"></em></div>
   </div>
   <div class="pane" data-p="draw">
    <div class="row" id="ecol"><span>Renk</span></div>
@@ -356,6 +393,10 @@ html,body{overscroll-behavior-y:contain}
   </div>
   <p class="ehint" id="ehint"></p>
  </div></div>
+<div class="ov" id="np" role="dialog" aria-label="Not"><div class="npb"><button class="nb" data-np="back" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sp"></span><button class="nb" data-np="undo" aria-label="Geri al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button><div class="ngrp"><button data-np="share" aria-label="Paylaş"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg></button><button data-np="more" aria-label="Seçenekler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg></button></div><button class="nb ok" data-np="done" aria-label="Bitti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button></div>
+ <div class="npm" id="npm"></div>
+ <div class="scr" id="nps"><div id="npe" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div></div>
+ <div class="npt" id="npt"><button data-np="fmt" class="aa" aria-label="Yazı biçimi">Aa</button><button data-np="check" aria-label="Yapılacak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="M13 7h8M13 17h8"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><path d="M4.5 7l1.2 1.2L8 5.8"/></svg></button><label aria-label="Fotoğraf ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.2 8.2a5 5 0 0 1-7-7l8.3-8.3a3.3 3.3 0 0 1 4.7 4.7L10.5 18.4a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg><input type="file" accept="image/*" multiple id="npph"></label><button data-np="draw" aria-label="Fotoğrafı düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 16l1-4 4-4 2 2-4 4z"/></svg></button></div></div>
 <div class="ov" id="dlg"><div class="box" id="box"></div></div>
 <div class="gest" id="ptr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div>
 <div class="gest" id="swb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
@@ -419,7 +460,7 @@ function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').style.display=un
 $('#tundo').onclick=()=>{if(!undoData)return;S=JSON.parse(undoData);undoData=null;if(cur&&!cat(cur))cur=null;save();$('#toast').classList.remove('show')};
 
 const GRIP='<span class="grip" aria-label="Sürükle"><svg width="12" height="18" viewBox="0 0 12 18"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg></span>';
-function treeHTML(parent,d){return S.cats.filter(c=>c.parent===parent&&c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b><span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
+function treeHTML(parent,d){return S.cats.filter(c=>c.parent===parent&&c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${d>1?'nest ':''}${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b><span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
 function renderTree(){const qc=cat('quick');const on=x=>x===cur&&!q?'on':'';
  $('#tree').innerHTML=(qc?`<a data-open="quick" class="${on('quick')}"><i style="background:${esc(qc.color)}"></i><b>${esc(qc.name)}</b><span>${items('quick').length||''}</span></a>`:'')+
  `<a data-open="" class="${!cur&&!q?'on':''}"><i style="background:var(--ink)"></i><b>Kategoriler</b></a>`+treeHTML(null,1)+
@@ -474,7 +515,9 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 03:15',t:'Kart renkleri için daha çok seçeneğim olsun yazı renk ve boyutlarında kalınlıklarında değişiklik yapabileyim'},
  {d:'5 Aralık 2026 · 11:27',t:'Fotoğraf notu eklediğimde yanına yazı da yazabileyim'},
  {d:'5 Aralık 2026 · 11:29',t:'(Ekran görüntüsü: uzun kategori yolu ve Yenile düğmesi) Burası çok düzensiz görünüyor'},
- {d:'5 Aralık 2026 · 11:32',t:'Başka kategoriye taşı yanında başka kategoriye kopyala seçeneği de olsun'}
+ {d:'5 Aralık 2026 · 11:32',t:'Başka kategoriye taşı yanında başka kategoriye kopyala seçeneği de olsun'},
+ {d:'5 Aralık 2026 · 11:48',t:'(Ekran görüntüsü: iPhone Notlar sayfası) Fotoğrafı çeker çekmez düzenleyebileyim, fotoğraf netleyebileyim, alt kategorinin ana kategoriden farklı olduğu belli olsun, bir notun üzerine bastığımda görseldeki gibi bir sayfa açılsın eklediğim notları sadece madde madde değil de bu sayfaya yazılmış not veya yapıştırılmış fotoğraf olarak bütün halinde görüp düzenleyebileyim'},
+ {d:'5 Aralık 2026 · 11:48',t:'Notun üzerine tıkladığımda not açılsın yani'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -490,10 +533,12 @@ create policy "notlarim foto oku" on storage.objects for select to authenticated
 create policy "notlarim foto ekle" on storage.objects for insert to authenticated with check (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "notlarim foto sil" on storage.objects for delete to authenticated using (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
 <h2>Şifreler</h2><p><b>Şifreler</b> kategorisi bir ana şifreyle kilitlenir. Şifreler cihazında şifrelenir; eşitleme sunucusuna yalnızca okunamaz hâli gider. İlk girişte ana şifreni belirle; unutursan kayıtlı şifreler geri getirilemez. Kilidi açınca güncel şifre ve kullanıcı adı görünür, <b>Göster</b> ve <b>Kopyala</b> ile kullanırsın. ⋯ › <b>Şifreyi güncelle</b> dediğinde eskisi tarihiyle <b>Önceki şifreler</b>'e geçer. Şifreler 5 dakika işlem yapılmazsa ya da uygulamadan 1 dakika çıkınca kendiliğinden kilitlenir. İçine alt kategoriler (ör. Banka, Sosyal medya) açabilirsin; onlar da kilitlidir.</p>
+<h2>Not sayfası</h2><p>Bir notun üzerine dokununca not tam sayfa açılır. Yazısını doğrudan düzeltebilir, alt satırlara yazmaya devam edebilirsin; fotoğraflar yazının arasında, eklediğin yerde görünür. Alttaki çubukta: <b>Aa</b> yazı biçimi, ☑ yapılacak kutusu (☐ işaretine dokununca ☑ olur), 📎 yazının istediğin yerine fotoğraf ekler, kalem simgesi seçili fotoğrafı düzenleyiciye açar. Fotoğrafa dokununca düzenleyebilir, büyütebilir ya da nottan çıkarabilirsin. Üstte geri al, paylaş, ⋯ (taşı, kopyala, geçmiş, sil) ve ✓ (bitti) var; geri ya da ✓ ile çıkınca değişiklikler kaydedilir ve eski yazı geçmişe tarihiyle eklenir.</p>
+<h2>Alt kategoriler</h2><p>Alt kategoriler ana kategorilerden farklı görünür: klasör sekmesi olmayan, solunda kalın renk şeridi bulunan daha ince kartlar; üzerinde “↳ alt kategori” yazar. Bir alt kategorinin sayfasında başlığın üstünde hangi kategorinin içinde olduğu yazar; kenar çubuğunda da içeri girintili ve daha küçük görünür.</p>
 <h2>Kopyalamak</h2><p>Bir maddenin ⋯ menüsünde <b>Başka kategoriye kopyala</b> var; seçtiğin kategoriye aynısı (yazısı, fotoğrafları, rengi ve yazı biçimiyle) eklenir, asıl madde yerinde kalır. Aynı kategoriyi seçersen hemen altına bir kopyası gelir. Şifre kayıtları yalnızca Şifreler içine kopyalanır.</p>
 <h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
 <h2>Kategoriye kapak fotoğrafı</h2><p>Kategori ya da alt kategori eklerken veya kategori sayfasındaki ⋯ › <b>Adını / rengini / fotoğrafını değiştir</b>'den <b>Kapak fotoğrafı seç</b>'e bas. Kutucukta adın yerine fotoğraf görünür. <b>Fotoğraf ve ad</b> seçersen ad fotoğrafın altında yazar, <b>Yalnızca fotoğraf</b> seçersen sadece fotoğraf kalır. Kenar çubuğunda küçük fotoğrafla birlikte ad yine görünür.</p>
-<h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Düzenleyicinin üstündeki sekmeler: <b>Kırp</b> (döndür, aynala; <b>Serbest</b> seçince çerçevenin köşelerini ve kenarlarını istediğin gibi sürüklersin; kare, 4:3 gibi oranlarda yakınlaştırıp parmağınla kaydırırsın), <b>Ayarla</b>, <b>Kalem</b> (renk ve kalınlık seçip çiz), <b>Marker</b> (yarı saydam fosforlu kalemle boya) ve <b>Çıkartma</b> (yıldız, ünlem, kalp, ok gibi; seçip fotoğrafa dokun, sürükleyerek taşı, boyutunu değiştir). Çizimlerde <b>Geri al</b> son adımı siler.</p>
+<h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Fotoğraf seçtiğin ya da çektiğin anda açılan pencerede her fotoğrafın altında <b>Düzenle</b> düğmesi vardır; kaydetmeden önce düzenleyebilirsin. <b>Ayarla</b>'daki <b>Netlik</b> kaydırıcısı fotoğrafı netleştirir; <b>Net</b> ve <b>Belge</b> filtreleri tek dokunuşla netleştirir (Belge, kâğıt ve yazı fotoğraflarını siyah-beyaz ve okunaklı yapar). Düzenleyicinin üstündeki sekmeler: <b>Kırp</b> (döndür, aynala; <b>Serbest</b> seçince çerçevenin köşelerini ve kenarlarını istediğin gibi sürüklersin; kare, 4:3 gibi oranlarda yakınlaştırıp parmağınla kaydırırsın), <b>Ayarla</b>, <b>Kalem</b> (renk ve kalınlık seçip çiz), <b>Marker</b> (yarı saydam fosforlu kalemle boya) ve <b>Çıkartma</b> (yıldız, ünlem, kalp, ok gibi; seçip fotoğrafa dokun, sürükleyerek taşı, boyutunu değiştir). Çizimlerde <b>Geri al</b> son adımı siler.</p>
 <p><b>Fotoğraflı not:</b> Fotoğraf makinesi düğmesiyle fotoğraf seçince küçük bir pencere açılır; fotoğrafın yanına yazmak istediğin notu yazıp <b>Kaydet</b>'e basarsın. Yazı, notta fotoğrafın yanında görünür. Yazısız eklediğin fotoğraflı notlarda <b>+ Yazı ekle</b>'ye basarak sonradan da yazabilirsin. Birden çok fotoğraf varsa küçük resimde +sayı yazar; açtığında ‹ › ile fotoğraflar arasında gezersin.</p>
 <p><b>İşaretli yazıyı madde yapmak:</b> Not fotoğrafında Marker ile bir ya da birkaç yazının üstünü boya, sonra <b>İşaretli yazıyı madde olarak ekle</b>'ye bas. Boyadığın her yazı okunur ve aynı kategoriye, fotoğraflı notun hemen altına ayrı bir madde olarak eklenir. <b>Tüm yazıyı oku</b> fotoğraftaki bütün yazıyı tek bir madde yapar. Türkçe ve İngilizce okur; ilk kullanımda okuma dosyaları indirildiği için birkaç saniye sürebilir. Okunan yazıyı kontrol et; el yazısında ve bulanık fotoğraflarda hata yapabilir.</p>
 <p><b>Ayarla</b> sekmesinde parlaklık, kontrast, doygunluk ve sıcaklığı kaydırıcılarla değiştirir ya da Canlı, Siyah-beyaz, Sıcak, Soğuk, Soluk filtrelerinden birini seçersin. <b>Sıfırla</b> her şeyi geri alır; <b>Kaydet</b> deyince yeni hâli kaydedilir.</p>
@@ -531,7 +576,7 @@ function renderPage(v,cr){cr.innerHTML='';
   v.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(PROMPTS[+b.dataset.cp].t,b));return}
  if(cur==='p:code'){v.innerHTML=`<div class="chead"><h1>Kaynak kodu</h1><button class="cbtn" id="cpsrc">Kopyala</button></div><p class="sub">Uygulamanın tek dosyalık HTML kodu.</p><pre class="src" id="src">Yükleniyor…</pre>`;
   loadSrc().then(t=>{const p=$('#src');if(p)p.textContent=t});$('#cpsrc').onclick=async e=>copy(await loadSrc(),e.currentTarget)}}
-function tile(c){const n=countDeep(c.id),k=kids(c.id).length,ph=okImg(c.img);return `<button class="tile${ph?' photo':''}${ph&&c.show==='photo'?' only':''}" style="--c:${esc(c.color)}${ph?`;--im:${imCss(c.img)}`:''}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}"><span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
+function tile(c){const n=countDeep(c.id),k=kids(c.id).length,ph=okImg(c.img);return `<button class="tile${c.parent?' sub':''}${ph?' photo':''}${ph&&c.show==='photo'?' only':''}" style="--c:${esc(c.color)}${ph?`;--im:${imCss(c.img)}`:''}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}"><span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
 function bodyHTML(i,meta){const L=i.img||[];const sm=meta?`<small>${esc(meta)}</small>`:'';if(!L.length)return txtHTML(i)+sm;
  if(L.some(x=>!IMGURL[x.p])&&!urlBusy)setTimeout(ensureUrls,0);const x=L[0];
  return `<div class="phrow"><button class="phb" data-act="photo" data-k="0" aria-label="Fotoğrafı aç">${IMGURL[x.p]?`<img src="${esc(IMGURL[x.p])}" alt="" loading="lazy">`:''}${L.length>1?`<span class="more">+${L.length-1}</span>`:''}</button><div class="phtx">${i.text?txtHTML(i):'<button class="addtxt" data-act="addtxt">+ Yazı ekle</button>'}${sm}</div></div>`}
@@ -553,7 +598,7 @@ function crumbsHTML(anc){const home=`<a data-open="" class="home" title="Kategor
  if(anc.length<=2)return home+anc.map(x=>sep+a(x)).join('');
  CRMID=anc.slice(0,-1);return home+sep+`<button class="cmore" data-act="crumbmore" aria-label="Üst kategoriler">…</button>`+sep+a(anc[anc.length-1])}
 function render(){
- if(ensureSifre())setTimeout(save,0);applyUI();renderTree();
+ if(ensureSifre())setTimeout(save,0);applyUI();renderTree();if(NP){$('#npe').setAttribute('style',fmtStyle(NP.it.fmt));npMeta();npFillUrls()}
  const v=$('#view'),cr=$('#crumbs');
  if(!q&&cur&&cur.startsWith('p:')){renderPage(v,cr);return}
  if(q){const ql=q.toLocaleLowerCase('tr');const r=S.items.filter(i=>!(isSecret(i.cat)&&!i.sec)&&i.text.toLocaleLowerCase('tr').includes(ql));
@@ -564,19 +609,20 @@ function render(){
  const c=cat(cur),p=path(cur),its=items(cur),quick=cur==='quick';
  cr.innerHTML=crumbsHTML(p.slice(0,-1));
  const ks=kids(cur);const ord=quick?[...its].sort((a,b)=>b.ts-a.ts):its;
- v.innerHTML=`<div class="chead"><h1>${esc(c.name)}</h1><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
+ const pc=c.parent?cat(c.parent):null;
+ v.innerHTML=(pc?`<p class="sublbl"><i style="background:${esc(pc.color)}"></i>Alt kategori · ${esc(pc.name)} içinde</p>`:'')+`<div class="chead"><h1>${esc(c.name)}</h1><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
   (quick?'':(ks.length?`<p class="lbl">Alt kategoriler</p><div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
   `<form class="addf" id="addf"><input id="addi" placeholder="${esc(PH[p[0].id]||'Yeni madde ekle')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
   (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:`<div class="empty">${quick?'Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.':'Henüz madde yok. Yukarıdan ekleyebilirsin.'}</div>`);
  $('#addf').onsubmit=e=>{e.preventDefault();const t=$('#addi').value.trim();if(!t)return;S.items.push({id:uid(),cat:cur,text:t,done:false,ts:Date.now()});save();$('#addi').focus()};
- $('#addph').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#addi').value.trim();$('#addi').value='';photoNoteDlg(fs,cur,t)};
+ $('#addph').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#addi').value.trim();$('#addi').value='';photoNoteDlg(fs,{cat:cur},t)};
  ensureUrls();
 }
 
 let depth=0;
 function open(id,fromHist){id=id||null;const same=id===cur&&!q;cur=id;q='';$('#q').value='';closeSide();render();window.scrollTo(0,0);
  if(!fromHist&&!same){depth++;try{history.pushState({cur:id,d:depth,seen:1},'')}catch(e){}}}
-function closeOverlays(){let c=false;if($('#ed').classList.contains('show')){edFinish(false);return true}if($('#pv').classList.contains('show')){closePhoto();return true}if($('#dlg').classList.contains('show')){closeDlg();c=true}
+function closeOverlays(){let c=false;if(NP&&!$('#ed').classList.contains('show')&&!$('#pv').classList.contains('show')&&!$('#dlg').classList.contains('show')){closeNP();return true}if($('#ed').classList.contains('show')){edFinish(false);return true}if($('#pv').classList.contains('show')){closePhoto();return true}if($('#dlg').classList.contains('show')){closeDlg();c=true}
  if($('#quick').classList.contains('show')){saveQuick();$('#quick').classList.remove('show');c=true}
  if($('#side').classList.contains('open')){closeSide();c=true}return c}
 window.addEventListener('popstate',e=>{const s=e.state||{cur:null,d:0};const hadQuick=$('#quick').classList.contains('show');closeOverlays();depth=s.d||0;
@@ -610,9 +656,12 @@ const UPLOADING=new Map(); // not id -> yüklenmekte olan fotoğraf sayısı (ya
 const upErr=m=>/bucket not found|not found/i.test(m)?'Fotoğraf deposu henüz kurulmamış: Kullanım kılavuzu › Fotoğraflar':/row-level|policy|unauthorized/i.test(m)?'Fotoğraf deposunun izinleri eksik: Kullanım kılavuzu › Fotoğraflar':'Fotoğraf yüklenemedi: '+m;
 function photoReady(){if(!GH){toast('Fotoğraf ekleme GitHub sürümünde (mdmelikeyilmaz.github.io/notlarim) çalışır');return false}
  if(!sb||!USER){toast('Fotoğraf eklemek için giriş yapmalısın');showAuth(true);return false}return true}
-function photoNoteDlg(fs,cid,t0){if(!photoReady())return;const urls=fs.map(f=>URL.createObjectURL(f));
- dlg(`<h2>Fotoğraflı not</h2><div class="pnp">${urls.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div><form id="pnf"><textarea id="pnt" placeholder="Fotoğrafın yanına yazmak istediğin not (isteğe bağlı)">${esc(t0||'')}</textarea><div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,
- b=>{setTimeout(()=>b.querySelector('#pnt').focus(),60);b.querySelector('#pnf').onsubmit=e=>{e.preventDefault();const t=b.querySelector('#pnt').value.trim();closeDlg();setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),3000);attachPhotos(fs,{cat:cid,text:t})}})}
+// Fotoğraf seçilince/çekilince: önizleme, her fotoğrafı hemen düzenleme, yanına yazı
+function photoNoteDlg(fs,target,t0){if(!photoReady())return;fs=[...fs];let urls=fs.map(f=>URL.createObjectURL(f));const forItem=!!target.item;
+ dlg(`<h2>${forItem?'Fotoğraf ekle':'Fotoğraflı not'}</h2><div class="pnp" id="pnp"></div><p class="sub" style="margin:0 0 10px">Fotoğrafın altındaki <b>Düzenle</b> ile kırpabilir, netleştirebilir, üzerine yazıp çizebilirsin.</p><form id="pnf">${forItem?'':`<textarea id="pnt" placeholder="Fotoğrafın yanına yazmak istediğin not (isteğe bağlı)">${esc(t0||'')}</textarea>`}<div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,
+ b=>{const draw=()=>{b.querySelector('#pnp').innerHTML=urls.map((u,k)=>`<figure><img src="${esc(u)}" alt=""><button type="button" data-ek="${k}">Düzenle</button></figure>`).join('');
+   b.querySelectorAll('[data-ek]').forEach(x=>x.onclick=async()=>{const k=+x.dataset.ek;const out=await editImage(fs[k],{aspect:'o',max:2400});if(!out)return;const bl=await new Promise(r=>out.canvas.toBlob(r,'image/jpeg',.92));URL.revokeObjectURL(urls[k]);fs[k]=bl;urls[k]=URL.createObjectURL(bl);draw()})};draw();
+  b.querySelector('#pnf').onsubmit=e=>{e.preventDefault();const tx=b.querySelector('#pnt');const t=tx?tx.value.trim():'';closeDlg();setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),3000);attachPhotos(fs,forItem?{item:target.item}:{cat:target.cat,text:t})}})}
 // Fotoğraf hemen görünür, yükleme arka planda sürer; bitince kaydedilir
 async function attachPhotos(files,opt){if(!photoReady())return;
  const prep=[];for(const f of files){try{const {blob,w,h:hh}=await compress(f);const p=USER.id+'/'+uid()+'.jpg';IMGURL[p]=URL.createObjectURL(blob);prep.push({p,w,h:hh,blob})}catch(e){toast('Fotoğraf okunamadı')}}
@@ -629,23 +678,93 @@ async function ensureUrls(){if(!sb||!USER||urlBusy)return;const need=[...new Set
   // bulunamayanları bir daha sorma; hata olursa sonra yeniden dene
   if(!r.error&&r.data)r.data.forEach(x=>{if(!x.signedUrl&&x.path)IMGTRIED.add(x.path)})}catch(e){}
  urlBusy=false;if(got)render();else setTimeout(()=>{if(need.some(p=>!IMGURL[p]&&!IMGTRIED.has(p)))ensureUrls()},4000)}
-$('#qph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#qt').value.trim();$('#qt').value='';await attachPhotos(fs,{cat:'quick',text:t})};
-$('#gph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const it=phTarget;phTarget=null;if(!fs.length||!it)return;await attachPhotos(fs,{item:it})};
+$('#qph').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#qt').value.trim();$('#qt').value='';photoNoteDlg(fs,{cat:'quick'},t)};
+$('#gph').onchange=e=>{const fs=[...e.target.files];e.target.value='';const it=phTarget;phTarget=null;if(!fs.length||!it)return;photoNoteDlg(fs,{item:it})};
 function openPhoto(it,k){const x=(it.img||[])[k];if(!x)return;pvAt={it,k};
  if(!IMGURL[x.p]){IMGTRIED.delete(x.p);toast('Fotoğraf getiriliyor…');ensureUrls().then(()=>{if(pvAt&&pvAt.it===it&&IMGURL[x.p])$('#pvi').src=IMGURL[x.p]})}
  $('#pvi').src=IMGURL[x.p]||'';$('#pv').classList.add('show');const n=(it.img||[]).length;document.querySelectorAll('#pv .nav').forEach(b=>b.hidden=n<2)}
 function closePhoto(){$('#pv').classList.remove('show');$('#pvi').removeAttribute('src');pvAt=null}
 
+// ---------- Not sayfası: bir nota dokununca tam sayfa açılır; yazı ve fotoğraflar sırasıyla bir arada görünür ve düzenlenir
+let NP=null;const PMETA={};
+function blocksOf(it){const imgs=(it.img||[]).map(x=>x.p);let B=Array.isArray(it.blocks)?it.blocks.filter(b=>b&&(typeof b.x==='string'||(b.i&&imgs.includes(b.i)))):[{x:it.text||''}];
+ const used=new Set(B.filter(b=>b.i).map(b=>b.i));imgs.forEach(p=>{if(!used.has(p))B.push({i:p})});return B}
+function npFigure(p){const f=document.createElement('figure');f.contentEditable='false';f.dataset.p=p;const im=document.createElement('img');im.alt='';if(IMGURL[p])im.src=IMGURL[p];f.appendChild(im);return f}
+function npLine(t){const d=document.createElement('div');if(t)d.textContent=t;else d.appendChild(document.createElement('br'));return d}
+function npMeta(){if(!NP)return;const it=NP.it,c=cat(it.cat);$('#npm').textContent=[c?c.name:'',stamp(it)].filter(Boolean).join(' · ')}
+function npFillUrls(){document.querySelectorAll('#npe figure').forEach(f=>{const im=f.querySelector('img');if(!im.getAttribute('src')&&IMGURL[f.dataset.p])im.src=IMGURL[f.dataset.p]})}
+function openNotePage(it){if(NP)closeNP(true);const E2=$('#npe');E2.innerHTML='';
+ blocksOf(it).forEach(b=>{if(b.i)E2.appendChild(npFigure(b.i));else String(b.x).split('\n').forEach(l=>E2.appendChild(npLine(l)))});
+ if(!E2.lastChild||E2.lastChild.tagName==='FIGURE')E2.appendChild(npLine(''));
+ NP={it,orig:JSON.stringify(serializeNP())};E2.setAttribute('style',fmtStyle(it.fmt));npMeta();
+ $('#np').classList.add('show');$('#nps').scrollTop=0;closeSide();
+ if((it.img||[]).some(x=>!IMGURL[x.p])){IMGTRIED.clear();ensureUrls().then(npFillUrls)}
+ depth++;try{history.pushState({cur,d:depth,seen:1,np:1},'')}catch(e){}
+ if(!it.text&&!(it.img||[]).length)setTimeout(()=>E2.focus(),80)}
+function serializeNP(){const B=[];let buf='';const flush=()=>{const t=buf.replace(/ /g,' ').replace(/\n+$/,'');if(t.trim())B.push({x:t});buf=''};
+ const walk=n=>{n.childNodes.forEach(c=>{if(c.nodeType===3){buf+=c.nodeValue}else if(c.nodeType===1){
+   if(c.tagName==='FIGURE'&&c.dataset.p){flush();B.push({i:c.dataset.p});return}
+   if(c.tagName==='BR'){buf+='\n';return}
+   const blk=/^(DIV|P|LI|H[1-6]|BLOCKQUOTE)$/.test(c.tagName);if(blk&&buf&&!buf.endsWith('\n'))buf+='\n';walk(c);if(blk&&!buf.endsWith('\n'))buf+='\n'}})};
+ walk($('#npe'));flush();return B}
+function closeNP(silent){if(!NP)return;const it=NP.it;const B=serializeNP();const cur2=JSON.stringify(B);
+ if(cur2!==NP.orig&&S.items.includes(it)){const text=B.filter(b=>b.x!=null).map(b=>b.x).join('\n').trim();const paths=B.filter(b=>b.i).map(b=>b.i);
+  const old=(it.img||[]).map(x=>x.p);const meta={};(it.img||[]).forEach(x=>meta[x.p]=x);
+  if(text!==it.text)(it.hist=it.hist||[]).push({at:it.ut||it.ts||Date.now(),text:it.text});
+  it.text=text;it.img=paths.map(p=>meta[p]||{p,w:(PMETA[p]||{}).w||0,h:(PMETA[p]||{}).h||0});if(paths.length&&B.length>1)it.blocks=B;else delete it.blocks;it.ut=Date.now();save();
+  if(sb&&USER)old.filter(p=>!paths.includes(p)&&!pathUsed(p)).forEach(p=>sb.storage.from('notlarim').remove([p]).catch(()=>{}))}
+ NP=null;$('#np').classList.remove('show');$('#npe').innerHTML='';if(!silent)render()}
+function npClose(){if(history.state&&history.state.np){history.back()}else closeNP()}
+function npLeave(fn){closeNP(true);if(history.state&&history.state.np){history.back();setTimeout(()=>{render();fn()},320)}else{render();fn()}}
+let npRange=null;const npSaveSel=()=>{const s=getSelection();if(s.rangeCount&&$('#npe').contains(s.getRangeAt(0).startContainer))npRange=s.getRangeAt(0).cloneRange()};
+document.addEventListener('selectionchange',()=>{if(NP)npSaveSel()});
+function npInsertNode(node){const E2=$('#npe');let blk=null;if(npRange){let n=npRange.startContainer;while(n&&n!==E2&&n.parentNode!==E2)n=n.parentNode;if(n&&n!==E2)blk=n}
+ if(blk)blk.after(node);else E2.appendChild(node);const nx=npLine('');node.after(nx);
+ const r=document.createRange();r.setStart(nx,0);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);npRange=r.cloneRange()}
+$('#npph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!NP)return;if(!photoReady())return;const it=NP.it;
+ for(const f of fs){let pr;try{pr=await compress(f)}catch(x){toast('Fotoğraf okunamadı');continue}const path=USER.id+'/'+uid()+'.jpg';IMGURL[path]=URL.createObjectURL(pr.blob);PMETA[path]={w:pr.w,h:pr.h};
+  const fig=npFigure(path);fig.classList.add('up');npInsertNode(fig);UPLOADING.set(it.id,(UPLOADING.get(it.id)||0)+1);npMeta();
+  sb.storage.from('notlarim').upload(path,pr.blob,{contentType:'image/jpeg',upsert:false}).then(r=>{UPLOADING.set(it.id,UPLOADING.get(it.id)-1);if(UPLOADING.get(it.id)<=0)UPLOADING.delete(it.id);
+   fig.classList.remove('up');if(r.error){toast(upErr(r.error.message));fig.remove();if(it.img&&it.img.some(x=>x.p===path)){it.img=it.img.filter(x=>x.p!==path);if(it.blocks)it.blocks=it.blocks.filter(b=>b.i!==path);save()}}else{if(!NP||NP.it!==it)save();npMeta()}})}};
+async function npEditFig(fig){const p=fig.dataset.p;const out=await editImage(IMGURL[p],{aspect:'o',max:1600,onText:L=>{L.forEach(t=>npInsertNode(npLine(t)))}});if(!out||!NP)return;if(!photoReady())return;
+ const blob=await toBlob(out.canvas),np2=USER.id+'/'+uid()+'.jpg';IMGURL[np2]=URL.createObjectURL(blob);PMETA[np2]={w:out.w,h:out.h};fig.dataset.p=np2;fig.querySelector('img').src=IMGURL[np2];fig.classList.add('up');
+ const r=await sb.storage.from('notlarim').upload(np2,blob,{contentType:'image/jpeg',upsert:false});fig.classList.remove('up');if(r.error){toast('Kaydedilemedi: '+r.error.message);fig.dataset.p=p;fig.querySelector('img').src=IMGURL[p]||''}}
+let npSel=null;
+$('#npe').addEventListener('click',e=>{const f=e.target.closest('figure');document.querySelectorAll('#npe figure.sel').forEach(x=>x.classList.remove('sel'));
+ if(f){npSel=f;f.classList.add('sel');menu('Fotoğraf',[{t:'Düzenle (kırp, netleştir, çiz, yazı oku)',f:()=>npEditFig(f)},{t:'Büyüt',f:()=>{$('#pvi').src=f.querySelector('img').src;pvAt=null;$('#pv').classList.add('show');document.querySelectorAll('#pv .nav').forEach(b=>b.hidden=true)}},{t:'Notun içinden çıkar',red:1,f:()=>{f.remove();npSel=null}}]);return}
+ // ☐ / ☑ işaretine dokununca değiştir
+ const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0),n=r.startContainer;if(n.nodeType!==3)return;const o=r.startOffset,t=n.nodeValue;
+ for(const k of [o-1,o,o-2]){if(k>=0&&k<t.length&&(t[k]==='☐'||t[k]==='☑')){n.nodeValue=t.slice(0,k)+(t[k]==='☐'?'☑':'☐')+t.slice(k+1);const r2=document.createRange();r2.setStart(n,Math.min(o,n.nodeValue.length));s.removeAllRanges();s.addRange(r2);break}}});
+document.querySelector('#np').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b||!NP)return;const k=b.dataset.np,it=NP.it;
+ if(k==='back'||k==='done')npClose();
+ else if(k==='undo'){try{document.execCommand('undo')}catch(x){}}
+ else if(k==='share'){const t=serializeNP().filter(b=>b.x).map(b=>b.x).join('\n');(async()=>{try{await navigator.share({title:t.split('\n')[0].slice(0,60),text:t})}catch(x){if(x&&x.name==='AbortError')return;try{await navigator.clipboard.writeText(t);toast('Not panoya kopyalandı')}catch(y){toast('Paylaşılamadı')}}})()}
+ else if(k==='more'){menu('Not',[{t:'Yazı biçimi',f:()=>fmtDlg(it)},{t:'Kart rengi',f:()=>colorDlg(it)},{t:'Başka kategoriye taşı',f:()=>npLeave(()=>moveDlg(it))},{t:'Başka kategoriye kopyala',f:()=>copyDlg(it)},...(it.hist&&it.hist.length?[{t:`Geçmiş (${it.hist.length})`,f:()=>npLeave(()=>histDlg(it))}]:[]),{t:'Notu sil',red:1,f:()=>{NP=null;$('#np').classList.remove('show');$('#npe').innerHTML='';const go=()=>delItem(it);if(history.state&&history.state.np){history.back();setTimeout(go,320)}else go()}}])}
+ else if(k==='fmt'){fmtDlg(it)}
+ else if(k==='check'){const E2=$('#npe');E2.focus();const s=getSelection();if(npRange){s.removeAllRanges();s.addRange(npRange)}
+  let n=s.rangeCount?s.getRangeAt(0).startContainer:null;while(n&&n!==E2&&n.parentNode!==E2)n=n.parentNode;
+  const line=n&&n!==E2&&n.tagName!=='FIGURE'?n.textContent:'';
+  if(n&&n!==E2&&n.tagName!=='FIGURE'&&line.replace(/^[☐☑]\s*/,'').trim()){const nl=npLine('');n.after(nl);nl.textContent='☐ ';const r=document.createRange();r.setStart(nl.firstChild,2);r.collapse(true);s.removeAllRanges();s.addRange(r);npRange=r.cloneRange()}
+  else if(n&&n!==E2&&n.tagName!=='FIGURE'){if(!line.trim()){n.textContent='☐ ';const r=document.createRange();r.setStart(n.firstChild,2);r.collapse(true);s.removeAllRanges();s.addRange(r);npRange=r.cloneRange()}}
+  else{const nl=npLine('');E2.appendChild(nl);nl.textContent='☐ ';const r=document.createRange();r.setStart(nl.firstChild,2);r.collapse(true);s.removeAllRanges();s.addRange(r);npRange=r.cloneRange()}}
+ else if(k==='draw'){const f=npSel&&$('#npe').contains(npSel)?npSel:[...document.querySelectorAll('#npe figure')].pop();if(f)npEditFig(f);else toast('Önce 📎 ile bir fotoğraf ekle')}});
+$('#np').addEventListener('mousedown',e=>{if(e.target.closest('.npt button,.npt label'))e.preventDefault()});
+// klavye açılınca alt araç çubuğu klavyenin üstünde dursun
+if(window.visualViewport){const vv=visualViewport,pos=()=>{const off=window.innerHeight-vv.height-vv.offsetTop;$('#npt').style.bottom=off>40?`${off+8}px`:''};vv.addEventListener('resize',pos);vv.addEventListener('scroll',pos)}
+
 // ---------- Fotoğraf düzenleyici: kırp (oranlı ya da serbest), döndür/aynala, ayarlar ve filtreler, kalem, marker, çıkartma, işaretli yazıyı okuma (OCR)
 const ASPECTS=[['f','Serbest',0],['o','Orijinal',0],['1','Kare',1],['43','4:3',4/3],['34','3:4',3/4],['169','16:9',16/9]];
-const FILTERS=[['n','Normal',{b:0,c:0,s:0,w:0}],['v','Canlı',{b:4,c:14,s:35,w:0}],['bw','Siyah-beyaz',{b:0,c:12,s:-100,w:0}],['sc','Sıcak',{b:3,c:5,s:10,w:28}],['so','Soğuk',{b:0,c:5,s:0,w:-28}],['sl','Soluk',{b:8,c:-22,s:-35,w:4}]];
+const FILTERS=[['n','Normal',{b:0,c:0,s:0,w:0,n:0}],['doc','Belge',{b:10,c:35,s:-100,w:0,n:55}],['net','Net',{b:0,c:8,s:5,w:0,n:60}],['v','Canlı',{b:4,c:14,s:35,w:0}],['bw','Siyah-beyaz',{b:0,c:12,s:-100,w:0}],['sc','Sıcak',{b:3,c:5,s:10,w:28}],['so','Soğuk',{b:0,c:5,s:0,w:-28}],['sl','Soluk',{b:8,c:-22,s:-35,w:4}]];
 const PENCOL=['#e5484d','#ffd84d','#30a46c','#3e63dd','#f76b15','#8e4ec6','#111111','#ffffff'];
 const STICK=['⭐','❗','❓','❤️','✅','❌','➡️','⬅️','👍','🔥','💡','📌','⚠️','💯','🙂','😍'];
 const EMOJIF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const HINT={crop:'Fotoğrafı parmağınla sürükleyerek kadrajı kaydır.',cropf:'Çerçevenin köşelerini ya da kenarlarını sürükleyerek serbestçe kırp; içinden tutup taşı.',adj:'',pen:'Fotoğrafın üzerine parmağınla çiz.',mk:'Önemli yeri marker ile boya. “İşaretli yazıyı madde olarak ekle” boyadığın her yazıyı ayrı bir madde yapar.',st:'Bir çıkartma seç, fotoğrafta istediğin yere dokun. Eklenen çıkartmayı sürükleyerek taşı.'};
 let E=null;
-function adjPixels(ctx,W,H,a){if(!a.b&&!a.c&&!a.s&&!a.w)return;const d=ctx.getImageData(0,0,W,H),p=d.data,B=1+a.b/100,C=1+a.c/100,S=1+a.s/100,Wm=a.w*.6;
- for(let i=0;i<p.length;i+=4){let r=p[i]*B,g=p[i+1]*B,b=p[i+2]*B;r=(r-128)*C+128;g=(g-128)*C+128;b=(b-128)*C+128;const l=.299*r+.587*g+.114*b;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;p[i]=r+Wm;p[i+1]=g;p[i+2]=b-Wm}
+function adjPixels(ctx,W,H,a){const N=a.n||0;if(!a.b&&!a.c&&!a.s&&!a.w&&!N)return;const d=ctx.getImageData(0,0,W,H),p=d.data,B=1+a.b/100,C=1+a.c/100,S=1+a.s/100,Wm=a.w*.6;
+ if(a.b||a.c||a.s||a.w)for(let i=0;i<p.length;i+=4){let r=p[i]*B,g=p[i+1]*B,b=p[i+2]*B;r=(r-128)*C+128;g=(g-128)*C+128;b=(b-128)*C+128;const l=.299*r+.587*g+.114*b;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;p[i]=r+Wm;p[i+1]=g;p[i+2]=b-Wm}
+ if(N>0){// netleştirme: keskinleştirme çekirdeği
+  const k=N/100*1.4,src=new Uint8ClampedArray(p),row=W*4;
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*row+x*4;for(let c=0;c<3;c++){const v=src[i+c]*(1+4*k)-k*(src[i+c-4]+src[i+c+4]+src[i+c-row]+src[i+c+row]);p[i+c]=v}}}
  ctx.putImageData(d,0,0)}
 function edRotCanvas(max){const s=E.src,k=Math.min(1,max/Math.max(s.width,s.height)),w=Math.round(s.width*k),hh=Math.round(s.height*k),q=((E.rot%360)+360)%360,sw=q%180?hh:w,sh=q%180?w:hh;
  const c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d');x.translate(sw/2,sh/2);if(E.flip)x.scale(-1,1);x.rotate(q*Math.PI/180);x.drawImage(s,-w/2,-hh/2,w,hh);return c}
@@ -671,7 +790,7 @@ function edDraw(){if(!E)return;if(!E.prev||E.prevKey!==E.rot+'|'+E.flip){E.prev=
  E.disp={W,H,g,RW:R.width,RH:R.height}}
 let edRaf=0;const edSoon=()=>{cancelAnimationFrame(edRaf);edRaf=requestAnimationFrame(edDraw)};
 function edSync(){$('#easp').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.k===E.aspK));$('#efil').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.k===E.fil));
- $('#ezr').hidden=E.aspK==='f';$('#ez').value=E.z;document.querySelectorAll('#ed [data-adj]').forEach(r=>{r.value=E.adj[r.dataset.adj];r.nextElementSibling.textContent=E.adj[r.dataset.adj]});
+ $('#ezr').hidden=E.aspK==='f';$('#ez').value=E.z;document.querySelectorAll('#ed [data-adj]').forEach(r=>{const v=E.adj[r.dataset.adj]||0;r.value=v;r.nextElementSibling.textContent=v});
  const pane=E.tool==='pen'||E.tool==='mk'?'draw':E.tool;document.querySelectorAll('#ed .pane').forEach(p=>p.classList.toggle('on',p.dataset.p===pane));
  document.querySelectorAll('#ed .etabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.tool===E.tool));
  const col=E.tool==='mk'?E.mcol:E.pcol;$('#ecol').querySelectorAll('.sw2').forEach(b=>b.classList.toggle('on',b.dataset.c===col));
@@ -700,7 +819,7 @@ document.querySelectorAll('#ed [data-act2]').forEach(b=>b.onclick=()=>{if(!E)ret
 document.querySelectorAll('#ed [data-rot]').forEach(b=>b.onclick=()=>{if(!E)return;const d=+b.dataset.rot;E.rot+=E.flip?-d:d;
  if(d>0)edXform((x,y)=>[1-y,x],c=>({x:1-(c.y+c.h),y:c.x,w:c.h,h:c.w}));else edXform((x,y)=>[y,1-x],c=>({x:c.y,y:1-(c.x+c.w),w:c.h,h:c.w}));edSoon()});
 $('#eflip').onclick=()=>{if(!E)return;E.flip=!E.flip;edXform((x,y)=>[1-x,y],c=>({x:1-(c.x+c.w),y:c.y,w:c.w,h:c.h}));edSoon()};
-$('#ereset').onclick=()=>{if(!E)return;edPush();Object.assign(E,{rot:0,flip:false,z:1,cx:.5,cy:.5,fil:'n',adj:{b:0,c:0,s:0,w:0},crop:{x:.05,y:.05,w:.9,h:.9},anno:[],sel:-1});const a=ASPECTS.find(x=>x[0]===E.aspK0);E.aspK=a[0];E.asp=a[2];edSync();edSoon()};
+$('#ereset').onclick=()=>{if(!E)return;edPush();Object.assign(E,{rot:0,flip:false,z:1,cx:.5,cy:.5,fil:'n',adj:{b:0,c:0,s:0,w:0,n:0},crop:{x:.05,y:.05,w:.9,h:.9},anno:[],sel:-1});const a=ASPECTS.find(x=>x[0]===E.aspK0);E.aspK=a[0];E.asp=a[2];edSync();edSoon()};
 $('#ez').oninput=e=>{if(!E)return;E.z=+e.target.value;edSoon()};
 document.querySelectorAll('#ed [data-adj]').forEach(r=>r.oninput=()=>{if(!E)return;E.adj[r.dataset.adj]=+r.value;E.fil='';r.nextElementSibling.textContent=r.value;edSync();edSoon()});
 {let pd=null;const cv=$('#ec');
@@ -729,7 +848,7 @@ async function srcFrom(x){if(x instanceof Blob){try{return await createImageBitm
 // editImage(kaynak, {aspect, max, onText}) → {canvas,w,h} ya da null (vazgeçilirse). onText verilirse OCR düğmeleri görünür.
 function editImage(source,opt={}){return new Promise(async res=>{let src;try{src=await srcFrom(source)}catch(e){toast('Fotoğraf açılamadı');res(null);return}
  const a=ASPECTS.find(x=>x[0]===(opt.aspect||'o'))||ASPECTS[1];
- E={src,rot:0,flip:false,z:1,cx:.5,cy:.5,aspK:a[0],aspK0:a[0],asp:a[2],crop:{x:.05,y:.05,w:.9,h:.9},fil:'n',adj:{b:0,c:0,s:0,w:0},anno:[],undo:[],sel:-1,
+ E={src,rot:0,flip:false,z:1,cx:.5,cy:.5,aspK:a[0],aspK0:a[0],asp:a[2],crop:{x:.05,y:.05,w:.9,h:.9},fil:'n',adj:{b:0,c:0,s:0,w:0,n:0},anno:[],undo:[],sel:-1,
   tool:opt.tool||'crop',pcol:'#e5484d',mcol:'#ffd84d',pw:5,mw:8,stCh:'⭐',stSize:.14,max:opt.max||1600,ocr:opt.onText||null,res};
  $('#essz').value=14;$('#ed').classList.add('show');edSync();edDraw()})}
 function edFinish(ok){if(!E)return;const D=E;
@@ -905,6 +1024,7 @@ function delCat(c){const ids=deep(c.id),n=S.items.filter(i=>ids.includes(i.cat))
 
 document.addEventListener('click',e=>{
  const o=e.target.closest('[data-open]');if(o){e.preventDefault();open(o.dataset.open);return}
+ const nt=e.target.closest('.list .it .tx,.qcard .tx');if(nt&&!e.target.closest('a,button,.phb,input')){const li=nt.closest('[data-id]'),it0=li&&S.items.find(x=>x.id===li.dataset.id);if(it0&&!isSecret(it0.cat)){openNotePage(it0);return}}
  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
  const li=a.closest('[data-id]'),it=li&&S.items.find(x=>x.id===li.dataset.id);
  if(act==='quick'){closeSide();showQuick()}
@@ -930,7 +1050,7 @@ document.addEventListener('click',e=>{
  else if(!it)return;
  else if(act==='toggle'){it.done=!it.done;save()}
  else if(act==='photo')openPhoto(it,+a.dataset.k);
- else if(act==='addtxt')editDlg(it);
+ else if(act==='addtxt')openNotePage(it);
  else if(act==='up')shift(it,-1);else if(act==='down')shift(it,1);
  else if(act==='move')moveDlg(it);
  else if(act==='imenu'&&isSecret(it.cat)){if(!VKEY)return;const opts=[{t:'Şifreyi / bilgileri güncelle',f:()=>pwDlg(it)},{t:'Adını değiştir',f:()=>labelDlg(it)}];
@@ -939,7 +1059,7 @@ document.addEventListener('click',e=>{
  else if(act==='pwshow'){REVEAL.has(it.id)?REVEAL.delete(it.id):REVEAL.add(it.id);touchVault();render()}
  else if(act==='pwcopy'){const P=PLAIN[it.id];if(P){touchVault();copyTxt(P.p,a,'Kopyalandı')}}
  else if(act==='ucopy'){const P=PLAIN[it.id];if(P&&P.u){touchVault();copyTxt(P.u,a,'Kopyalandı')}}
- else if(act==='imenu'){const opts=[{t:'Düzenle',f:()=>editDlg(it)},{t:'Başka kategoriye taşı',f:()=>moveDlg(it)},{t:'Başka kategoriye kopyala',f:()=>copyDlg(it)}];
+ else if(act==='imenu'){const opts=[{t:'Notu aç',f:()=>openNotePage(it)},{t:'Başka kategoriye taşı',f:()=>moveDlg(it)},{t:'Başka kategoriye kopyala',f:()=>copyDlg(it)}];
   if(it.hist&&it.hist.length)opts.splice(1,0,{t:`Geçmiş (${it.hist.length} önceki sürüm)`,f:()=>histDlg(it)});
   opts.splice(1,0,{t:'Fotoğraf ekle',f:()=>{phTarget=it;$('#gph').click()}},{t:'Kart rengi',f:()=>colorDlg(it)},{t:'Yazı biçimi (renk, boyut, kalınlık)',f:()=>fmtDlg(it)});
   if(it.cat!=='quick')opts.push({t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)});
@@ -1069,9 +1189,9 @@ const CUSTOMBACK=STAND||INFRAME;
 let g=null;const ptr=$('#ptr'),swb=$('#swb');
 const gReset=()=>{ptr.style.opacity=0;ptr.classList.remove('go');swb.style.opacity=0;swb.classList.remove('go');swb.style.transform=ptr.style.transform=''};
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1||dragId){g=null;return}const t=e.touches[0],el=e.target;
- const inOv=el.closest('.ov'),inSide=el.closest('aside')&&$('#side').classList.contains('open'),typing=el.closest('input,textarea,.grip,pre');
+ const inOv=el.closest('.ov'),inSide=el.closest('aside')&&$('#side').classList.contains('open'),typing=el.closest('input,textarea,.grip,pre,[contenteditable]');
  g={x:t.clientX,y:t.clientY,mode:null,top:window.scrollY<=0&&!inOv&&!inSide&&!typing,
-  back:CUSTOMBACK&&!typing&&!inSide&&!(inOv&&!el.closest('#quick,#dlg,#pv'))&&!(el.closest('pre,.scroll'))}},{passive:true});
+  back:CUSTOMBACK&&!typing&&!inSide&&!(inOv&&!el.closest('#quick,#dlg,#pv,#np'))&&!(el.closest('pre,.scroll'))}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
  if(!g.mode){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;g.mode=dx>0&&Math.abs(dx)>Math.abs(dy)*1.3&&g.back?'back':dy>0&&Math.abs(dy)>Math.abs(dx)*1.3&&g.top&&window.scrollY<=0?'pull':'none'}
  if(g.mode==='back'){const k=Math.min(dx,140);swb.style.opacity=Math.min(1,k/60);swb.style.transform=`translateX(${k*0.5}px)`;swb.classList.toggle('go',dx>90);g.dx=dx;g.dy=dy}
