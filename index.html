@@ -297,7 +297,7 @@ nav a.nest i{width:8px;height:8px;border-radius:50%}
 #ed .eb b{font-size:17px}
 #ed .eb button{min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;background:rgba(255,255,255,.12);color:#fff}
 #ed .eb .save{background:#ffd84d;color:#2b2405}
-#ed .stage{max-width:720px;margin:0 auto;display:grid;place-items:center;min-height:200px}
+#ed .stage{max-width:720px;margin:0 auto;display:grid;place-items:center;min-height:200px;position:sticky;top:calc(-10px - env(safe-area-inset-top));z-index:3;background:#111214;padding:6px 0}
 #ec{display:block;max-width:100%;border-radius:10px;touch-action:none;cursor:grab;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 #ed .tools{max-width:720px;margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
 #ed .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -310,6 +310,13 @@ nav a.nest i{width:8px;height:8px;border-radius:50%}
 #ed .etabs .chip{min-height:44px;padding:0 16px}
 #ed .sw2{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 #ed .sw2.on{border-color:#fff}
+#ed .stcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}#ed .stcats::-webkit-scrollbar{display:none}
+#ed .stcats .chip{flex:none}
+#ed .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;max-height:190px;overflow-y:auto;padding:2px}
+#ed .stgrid .stk{position:relative}#ed .stgrid .stk img{width:34px;height:34px;object-fit:contain}
+#ed .stgrid .stk .x{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#e5484d;color:#fff;font-size:12px;line-height:20px;text-align:center}
+#ed .stsel{display:none;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:rgba(255,216,77,.1);border:1px solid rgba(255,216,77,.35)}#ed .stsel.on{display:flex}
+#ed .sw3{width:30px;height:30px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.3);font-size:11px;color:#fff;font-weight:700}#ed .sw3.on{border-color:#fff}
 #ed .stk{font-size:24px;min-width:46px;min-height:46px;border-radius:12px;background:rgba(255,255,255,.08);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 #ed .stk.on{background:rgba(255,216,77,.35);box-shadow:0 0 0 2px #ffd84d}
 #ed .ehint{margin:0;font-size:13px;color:#a9aab0;min-height:1.2em}
@@ -438,9 +445,16 @@ html,body{overscroll-behavior-y:contain}
    <div class="row" id="eocr"><span>Yazı oku</span><button class="chip on" data-act2="ocr">İşaretli yazıyı madde olarak ekle</button><button class="chip" data-act2="ocrall">Tüm yazıyı oku</button></div>
   </div>
   <div class="pane" data-p="st">
-   <div class="row" id="estk"><span>Çıkartma</span></div>
-   <div class="row"><span>Boyut</span><input type="range" id="essz" min="4" max="45" value="14"></div>
-   <div class="row"><span></span><button class="chip" data-act2="stdel">Seçiliyi sil</button><button class="chip" data-act2="undo">Geri al</button></div>
+   <div class="stcats" id="estc"></div>
+   <div class="stgrid" id="estk"></div>
+   <div class="row"><label class="chip">+ Fotoğraftan çıkartma<input type="file" accept="image/*" id="estf" hidden></label><label class="chip" style="gap:6px;display:inline-flex;align-items:center"><input type="checkbox" id="estbg" checked> Beyaz arka planı sil</label></div>
+   <div class="stsel" id="estsel">
+    <div class="row"><span>Boyut</span><input type="range" id="essz" min="3" max="80" value="14"></div>
+    <div class="row"><span>Döndür</span><input type="range" id="esrot" min="-180" max="180" value="0"><em class="val" id="esrotv">0°</em></div>
+    <div class="row" id="escol"><span>Renk</span></div>
+    <div class="row"><span></span><button class="chip" data-act2="stflip">⇋ Aynala</button><button class="chip" data-act2="stflipv">⇵ Ters çevir</button><button class="chip" data-act2="strot">↻ 90°</button><button class="chip" data-act2="stdup">Çoğalt</button><button class="chip" data-act2="stfront">Öne al</button><button class="chip" data-act2="stdel">Sil</button></div>
+   </div>
+   <div class="row"><span></span><button class="chip" data-act2="undo">Geri al</button></div>
   </div>
   <p class="ehint" id="ehint"></p>
  </div></div>
@@ -588,7 +602,10 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 12:07',t:'Liste ya da kartlar şeklinde görünüm seçeneği olsun hem kategori hem alt kategorilerde'},
  {d:'5 Aralık 2026 · 12:11',t:'Bir notun içinde kategoriler'},
  {d:'5 Aralık 2026 · 12:11',t:'ve notlar ayrı ayrı bulunmalı.'},
- {d:'5 Aralık 2026 · 12:12',t:'Hayır, mesela kitap notlarıma giriyorum. Eklediğim şeyin hangisi not, hangisi alt kategori belli olmuyor.'}
+ {d:'5 Aralık 2026 · 12:12',t:'Hayır, mesela kitap notlarıma giriyorum. Eklediğim şeyin hangisi not, hangisi alt kategori belli olmuyor.'},
+ {d:'5 Aralık 2026 · 12:19',t:'Google’dan daha çok çıkartma ekleyebileyim. Çıkartmaları düzenleyebileyim.'},
+ {d:'5 Aralık 2026 · 12:19',t:'Yönlerini değiştirebileyim.'},
+ {d:'5 Aralık 2026 · 12:19',t:'Renklerini değiştirebileyim.'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -609,7 +626,7 @@ create policy "notlarim foto sil" on storage.objects for delete to authenticated
 <h2>Kopyalamak</h2><p>Bir maddenin ⋯ menüsünde <b>Başka kategoriye kopyala</b> var; seçtiğin kategoriye aynısı (yazısı, fotoğrafları, rengi ve yazı biçimiyle) eklenir, asıl madde yerinde kalır. Aynı kategoriyi seçersen hemen altına bir kopyası gelir. Şifre kayıtları yalnızca Şifreler içine kopyalanır.</p>
 <h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
 <h2>Kategoriye kapak fotoğrafı</h2><p>Kategori ya da alt kategori eklerken veya kategori sayfasındaki ⋯ › <b>Adını / rengini / fotoğrafını değiştir</b>'den <b>Kapak fotoğrafı seç</b>'e bas. Kutucukta adın yerine fotoğraf görünür. <b>Fotoğraf ve ad</b> seçersen ad fotoğrafın altında yazar, <b>Yalnızca fotoğraf</b> seçersen sadece fotoğraf kalır. Kenar çubuğunda küçük fotoğrafla birlikte ad yine görünür.</p>
-<h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Fotoğraf seçtiğin ya da çektiğin anda açılan pencerede her fotoğrafın altında <b>Düzenle</b> düğmesi vardır; kaydetmeden önce düzenleyebilirsin. <b>Ayarla</b>'daki <b>Netlik</b> kaydırıcısı fotoğrafı netleştirir; <b>Net</b> ve <b>Belge</b> filtreleri tek dokunuşla netleştirir (Belge, kâğıt ve yazı fotoğraflarını siyah-beyaz ve okunaklı yapar). Düzenleyicinin üstündeki sekmeler: <b>Kırp</b> (döndür, aynala; <b>Serbest</b> seçince çerçevenin köşelerini ve kenarlarını istediğin gibi sürüklersin; kare, 4:3 gibi oranlarda yakınlaştırıp parmağınla kaydırırsın), <b>Ayarla</b>, <b>Kalem</b> (renk ve kalınlık seçip çiz), <b>Marker</b> (yarı saydam fosforlu kalemle boya) ve <b>Çıkartma</b> (yıldız, ünlem, kalp, ok gibi; seçip fotoğrafa dokun, sürükleyerek taşı, boyutunu değiştir). Çizimlerde <b>Geri al</b> son adımı siler.</p>
+<h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Fotoğraf seçtiğin ya da çektiğin anda açılan pencerede her fotoğrafın altında <b>Düzenle</b> düğmesi vardır; kaydetmeden önce düzenleyebilirsin. <b>Ayarla</b>'daki <b>Netlik</b> kaydırıcısı fotoğrafı netleştirir; <b>Net</b> ve <b>Belge</b> filtreleri tek dokunuşla netleştirir (Belge, kâğıt ve yazı fotoğraflarını siyah-beyaz ve okunaklı yapar). Düzenleyicinin üstündeki sekmeler: <b>Kırp</b> (döndür, aynala; <b>Serbest</b> seçince çerçevenin köşelerini ve kenarlarını istediğin gibi sürüklersin; kare, 4:3 gibi oranlarda yakınlaştırıp parmağınla kaydırırsın), <b>Ayarla</b>, <b>Kalem</b> (renk ve kalınlık seçip çiz), <b>Marker</b> (yarı saydam fosforlu kalemle boya) ve <b>Çıkartma</b> (yüzler, kalpler, eller, işaretler, sağlık, okul/iş, doğa, yemek, spor gibi bölümlerde yüzlerce çıkartma; seçip fotoğrafa dokun). Eklediğin çıkartmaya dokununca seçilir: sürükleyerek taşır, iki parmakla büyütüp döndürürsün; altta boyut ve açı kaydırıcıları, <b>Renk</b>, <b>Aynala</b>, <b>Ters çevir</b>, <b>90°</b>, <b>Çoğalt</b>, <b>Öne al</b> ve <b>Sil</b> var. <b>+ Fotoğraftan çıkartma</b> ile telefonundaki bir görseli (örneğin Google'dan kaydettiğin bir resmi) çıkartma yaparsın; beyaz arka planı istersen silinir ve <b>Benim çıkartmalarım</b>'da saklanır. Çizimlerde <b>Geri al</b> son adımı siler.</p>
 <p><b>Fotoğraflı not:</b> Fotoğraf makinesi düğmesiyle fotoğraf seçince küçük bir pencere açılır; fotoğrafın yanına yazmak istediğin notu yazıp <b>Kaydet</b>'e basarsın. Yazı, notta fotoğrafın yanında görünür. Yazısız eklediğin fotoğraflı notlarda <b>+ Yazı ekle</b>'ye basarak sonradan da yazabilirsin. Birden çok fotoğraf varsa küçük resimde +sayı yazar; açtığında ‹ › ile fotoğraflar arasında gezersin.</p>
 <p><b>İşaretli yazıyı madde yapmak:</b> Not fotoğrafında Marker ile bir ya da birkaç yazının üstünü boya, sonra <b>İşaretli yazıyı madde olarak ekle</b>'ye bas. Boyadığın her yazı okunur ve aynı kategoriye, fotoğraflı notun hemen altına ayrı bir madde olarak eklenir. <b>Tüm yazıyı oku</b> fotoğraftaki bütün yazıyı tek bir madde yapar. Türkçe ve İngilizce okur; ilk kullanımda okuma dosyaları indirildiği için birkaç saniye sürebilir. Okunan yazıyı kontrol et; el yazısında ve bulanık fotoğraflarda hata yapabilir.</p>
 <p><b>Ayarla</b> sekmesinde parlaklık, kontrast, doygunluk ve sıcaklığı kaydırıcılarla değiştirir ya da Canlı, Siyah-beyaz, Sıcak, Soğuk, Soluk filtrelerinden birini seçersin. <b>Sıfırla</b> her şeyi geri alır; <b>Kaydet</b> deyince yeni hâli kaydedilir.</p>
@@ -715,7 +732,7 @@ $('#q').oninput=e=>{q=e.target.value.trim();render()};
 
 function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').focus(),30)}
 // Yenile: önce notları çeker (hızlı). Uygulamanın yeni sürümü varsa yalnızca o zaman sayfayı yeniden yükler.
-const APPVER='22';
+const APPVER='23';
 async function newerVersion(){if(!GH)return false;try{const r=await Promise.race([fetch('version.txt?t='+Date.now(),{cache:'no-store'}),new Promise((_,no)=>setTimeout(()=>no(),4000))]);if(!r.ok)return false;const v=(await r.text()).trim();return !!v&&v!==APPVER}catch(e){return false}}
 function updateNow(){try{localStorage.setItem('notlarim-reload',Date.now());sessionStorage.setItem('notlarim-cur',cur||'')}catch(e){}
  (async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())})()}
@@ -842,9 +859,29 @@ if(window.visualViewport){const vv=visualViewport,pos=()=>{const off=window.inne
 const ASPECTS=[['f','Serbest',0],['o','Orijinal',0],['1','Kare',1],['43','4:3',4/3],['34','3:4',3/4],['169','16:9',16/9]];
 const FILTERS=[['n','Normal',{b:0,c:0,s:0,w:0,n:0}],['doc','Belge',{b:10,c:35,s:-100,w:0,n:55}],['net','Net',{b:0,c:8,s:5,w:0,n:60}],['v','Canlı',{b:4,c:14,s:35,w:0}],['bw','Siyah-beyaz',{b:0,c:12,s:-100,w:0}],['sc','Sıcak',{b:3,c:5,s:10,w:28}],['so','Soğuk',{b:0,c:5,s:0,w:-28}],['sl','Soluk',{b:8,c:-22,s:-35,w:4}]];
 const PENCOL=['#e5484d','#ffd84d','#30a46c','#3e63dd','#f76b15','#8e4ec6','#111111','#ffffff'];
-const STICK=['⭐','❗','❓','❤️','✅','❌','➡️','⬅️','👍','🔥','💡','📌','⚠️','💯','🙂','😍'];
+const STSETS={'Sık':'⭐ ❗ ❓ ❤️ ✅ ❌ ➡️ ⬅️ ⬆️ ⬇️ 👍 👎 🔥 💡 📌 ⚠️ 💯 ✨ 🎉 🙂',
+ 'Yüzler':'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😎 🤓 🧐 🤔 🤨 😐 😑 😶 🙄 😏 😴 🥱 😮 😲 😳 🥺 😢 😭 😤 😠 😡 🤯 😱 🤗 🤭 🤫 😷 🤒 🤕 🥳 🤩',
+ 'Kalpler':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💕 💞 💓 💗 💖 💘 💝 💔 ❣️',
+ 'Eller':'👍 👎 👌 ✌️ 🤞 🤟 🤘 👏 🙌 🙏 💪 👉 👈 👆 👇 ☝️ ✋ 🤚 👋 ✍️',
+ 'İşaretler':'✅ ☑️ ✔️ ❌ ❎ ⭕ ❗ ❕ ❓ ❔ ‼️ ⁉️ ⚠️ 🚫 ⛔ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🔺 🔻 🔶 🔷 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ 🔁 🔄 ➕ ➖ ✖️ ➗ 💯 🆕 🆗 🆘 ℹ️',
+ 'Sağlık':'💊 💉 🩺 🩹 🩸 🧬 🦠 🧪 🌡️ 🏥 🚑 🫀 🫁 🧠 🦷 🦴 👁️ 👂 👃 🧑‍⚕️ 👩‍⚕️ 🥼 😷 🤒',
+ 'Okul/İş':'📚 📖 📝 ✏️ 🖊️ 🖍️ 📌 📍 📎 🗂️ 📁 📂 📅 📆 🗓️ ⏰ ⏳ ⌛ 💼 💻 🖥️ 📱 ☎️ 📧 ✉️ 🔖 🏷️ 💰 💳 🧾 📊 📈 📉 🔑 🔒 🔓',
+ 'Doğa':'🌸 🌺 🌻 🌼 🌷 🌹 🍀 🌿 🌱 🌳 🌲 🍁 🍂 🌞 🌙 ⭐ 🌟 ✨ ⚡ 🔥 💧 🌈 ☁️ ❄️ ☃️ 🌊 🐱 🐶 🦋 🐝 🐞 🐢 🐠 🦄',
+ 'Yemek':'🍎 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🥑 🥕 🥦 🍅 🍞 🧀 🥚 🍳 🥗 🍕 🍔 🍟 🍝 🍣 🍰 🎂 🍫 🍪 ☕ 🍵 🧃 🥛',
+ 'Spor/Eğlence':'⚽ 🏀 🏐 🎾 🏓 🏸 🏋️ 🤸 🧘 🚴 🏃 🏊 🥇 🏆 🎯 🎮 🎲 🎵 🎶 🎨 🎬 📷 🎁 🎈 🎉 🎊 ✈️ 🚗 🏠 🌍 🗺️'};
+const STCOL=[null,'#e5484d','#f59e0b','#ffd84d','#16a34a','#0d9488','#2563eb','#7c3aed','#db2777','#111111','#ffffff'];
+const STIMG=new Map(),STCV=new Map();
+function stImg(u){let im=STIMG.get(u);if(!im){im=new Image();im.onload=()=>{STCV.clear();edSoon()};im.src=u;STIMG.set(u,im)}return im.complete&&im.naturalWidth?im:null}
+// çıkartmayı (emoji ya da görsel) istenen renkle bir tuvale çiz; boyuta göre önbellekte tut
+function stCanvas(a,px){const bk=Math.max(16,Math.min(1024,Math.round(px/16)*16)),key=(a.img?'i'+a.img.length+a.img.slice(-24):a.ch)+'|'+(a.col||'')+'|'+bk;let c=STCV.get(key);if(c)return c;
+ c=document.createElement('canvas');const x=c.getContext('2d');
+ if(a.img){const im=stImg(a.img);if(!im)return null;const r=im.naturalHeight/im.naturalWidth;c.width=bk;c.height=Math.max(1,Math.round(bk*r));x.drawImage(im,0,0,c.width,c.height)}
+ else{c.width=c.height=bk;x.font=`${bk*.84}px ${EMOJIF}`;x.textAlign='center';x.textBaseline='middle';x.fillText(a.ch,bk/2,bk/2+bk*.04)}
+ if(a.col){x.globalCompositeOperation='source-atop';x.globalAlpha=.72;x.fillStyle=a.col;x.fillRect(0,0,c.width,c.height)}
+ if(STCV.size>300)STCV.clear();STCV.set(key,c);return c}
+let stCat='Sık';
 const EMOJIF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-const HINT={crop:'Fotoğrafı parmağınla sürükleyerek kadrajı kaydır.',cropf:'Çerçevenin köşelerini ya da kenarlarını sürükleyerek serbestçe kırp; içinden tutup taşı.',adj:'',pen:'Fotoğrafın üzerine parmağınla çiz.',mk:'Önemli yeri marker ile boya. “İşaretli yazıyı madde olarak ekle” boyadığın her yazıyı ayrı bir madde yapar.',st:'Bir çıkartma seç, fotoğrafta istediğin yere dokun. Eklenen çıkartmayı sürükleyerek taşı.'};
+const HINT={crop:'Fotoğrafı parmağınla sürükleyerek kadrajı kaydır.',cropf:'Çerçevenin köşelerini ya da kenarlarını sürükleyerek serbestçe kırp; içinden tutup taşı.',adj:'',pen:'Fotoğrafın üzerine parmağınla çiz.',mk:'Önemli yeri marker ile boya. “İşaretli yazıyı madde olarak ekle” boyadığın her yazıyı ayrı bir madde yapar.',st:'Bir çıkartma seç, fotoğrafta istediğin yere dokun. Seçili çıkartmayı sürükleyerek taşı, iki parmakla büyütüp döndür; altta boyut, açı, renk, aynala ve ters çevir var.'};
 let E=null;
 function adjPixels(ctx,W,H,a){const N=a.n||0;if(!a.b&&!a.c&&!a.s&&!a.w&&!N)return;const d=ctx.getImageData(0,0,W,H),p=d.data,B=1+a.b/100,C=1+a.c/100,S=1+a.s/100,Wm=a.w*.6;
  if(a.b||a.c||a.s||a.w)for(let i=0;i<p.length;i+=4){let r=p[i]*B,g=p[i+1]*B,b=p[i+2]*B;r=(r-128)*C+128;g=(g-128)*C+128;b=(b-128)*C+128;const l=.299*r+.587*g+.114*b;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;p[i]=r+Wm;p[i+1]=g;p[i+2]=b-Wm}
@@ -862,8 +899,8 @@ function drawAnno(x,g,RW,RH,k,prev){const M=Math.max(RW,RH),X=n=>(n*RW-g.sx)*k,Y
  E.anno.forEach((a,i)=>{x.save();
   if(a.t==='pen'||a.t==='mk'){x.lineCap='round';x.lineJoin='round';x.strokeStyle=a.c;x.globalAlpha=a.t==='mk'?.4:1;x.lineWidth=Math.max(1,a.w*M*k);x.beginPath();
    a.pts.forEach((p,j)=>j?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));if(a.pts.length===1)x.lineTo(X(a.pts[0][0])+.01,Y(a.pts[0][1]));x.stroke()}
-  else if(a.t==='st'){const s=a.s*M*k;x.font=`${s}px ${EMOJIF}`;x.textAlign='center';x.textBaseline='middle';x.fillText(a.ch,X(a.x),Y(a.y));
-   if(prev&&i===E.sel){x.setLineDash([6,5]);x.strokeStyle='#ffd84d';x.lineWidth=2;x.beginPath();x.arc(X(a.x),Y(a.y),s*.62,0,7);x.stroke()}}
+  else if(a.t==='st'){const s=a.s*M*k,c=stCanvas(a,s);if(c){const w=s,hh=s*c.height/c.width;x.translate(X(a.x),Y(a.y));x.rotate((a.r||0)*Math.PI/180);x.scale(a.fx||1,a.fy||1);x.drawImage(c,-w/2,-hh/2,w,hh);x.setTransform(1,0,0,1,0,0)}
+   if(prev&&i===E.sel){x.setLineDash([6,5]);x.strokeStyle='#ffd84d';x.lineWidth=2;x.beginPath();x.arc(X(a.x),Y(a.y),s*.66,0,7);x.stroke()}}
   x.restore()})}
 function edDraw(){if(!E)return;if(!E.prev||E.prevKey!==E.rot+'|'+E.flip){E.prev=edRotCanvas(1100);E.prevKey=E.rot+'|'+E.flip}
  const R=E.prev,g=edRegion(R,true),cv=$('#ec'),maxW=Math.min(window.innerWidth-24,720),maxH=Math.max(220,window.innerHeight*.46);let W=maxW,H=W*g.vh/g.vw;if(H>maxH){H=maxH;W=H*g.vw/g.vh}
@@ -881,18 +918,34 @@ function edSync(){$('#easp').querySelectorAll('.chip').forEach(b=>b.classList.to
  document.querySelectorAll('#ed .etabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.tool===E.tool));
  const col=E.tool==='mk'?E.mcol:E.pcol;$('#ecol').querySelectorAll('.sw2').forEach(b=>b.classList.toggle('on',b.dataset.c===col));
  $('#ewid').value=E.tool==='mk'?E.mw:E.pw;$('#ewidv').textContent=$('#ewid').value;$('#eocr').hidden=!(E.tool==='mk'&&E.ocr);
- $('#estk').querySelectorAll('.stk').forEach(b=>b.classList.toggle('on',b.dataset.ch===E.stCh));
+ stDraw();
  $('#ehint').textContent=HINT[E.tool==='crop'&&E.aspK==='f'?'cropf':E.tool]||'';$('#ec').style.cursor=E.tool==='pen'||E.tool==='mk'||E.tool==='st'?'crosshair':'grab'}
 $('#easp').insertAdjacentHTML('beforeend',ASPECTS.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join(''));
 $('#efil').insertAdjacentHTML('beforeend',FILTERS.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join(''));
 $('#ecol').insertAdjacentHTML('beforeend',PENCOL.map(c=>`<button class="sw2" data-c="${c}" style="background:${c}" aria-label="Renk"></button>`).join(''));
-$('#estk').insertAdjacentHTML('beforeend',STICK.map(c=>`<button class="stk" data-ch="${c}">${c}</button>`).join(''));
+function stDraw(){if(!E)return;const cats=[...Object.keys(STSETS),'Benim'];
+ $('#estc').innerHTML=cats.map(c=>`<button class="chip${c===stCat?' on':''}" data-sc="${esc(c)}">${c==='Benim'?'★ Benim çıkartmalarım':esc(c)}</button>`).join('');
+ const mine=(S.stickers||[]).filter(okImg);
+ $('#estk').innerHTML=stCat==='Benim'?(mine.length?mine.map((u,k)=>`<button class="stk${E.stImg===u?' on':''}" data-si="${k}"><img src="${u}" alt=""><span class="x" data-sx="${k}" aria-label="Sil">×</span></button>`).join(''):'<p style="grid-column:1/-1;margin:0;font-size:13px;color:#a9aab0">Henüz yok. “+ Fotoğraftan çıkartma” ile telefonundaki bir görseli (ör. Google’dan kaydettiğin) çıkartma yap.</p>'):
+  STSETS[stCat].split(' ').filter(Boolean).map(c=>`<button class="stk${!E.stImg&&E.stCh===c?' on':''}" data-ch="${c}">${c}</button>`).join('');
+ const a=E.anno[E.sel],on=!!(a&&a.t==='st');$('#estsel').classList.toggle('on',on);
+ if(on){$('#essz').value=Math.round(a.s*100);$('#esrot').value=Math.round(((a.r||0)+540)%360-180);$('#esrotv').textContent=$('#esrot').value+'°';
+  $('#escol').innerHTML='<span>Renk</span>'+STCOL.map(c=>`<button class="sw3${(a.col||null)===c?' on':''}" data-stc="${c||''}" style="background:${c||'conic-gradient(#e5484d,#ffd84d,#16a34a,#2563eb,#db2777,#e5484d)'}" aria-label="${c?'Renk':'Orijinal renk'}">${c?'':'A'}</button>`).join('')}}
+$('#estc').onclick=e=>{const b=e.target.closest('[data-sc]');if(!b||!E)return;stCat=b.dataset.sc;stDraw()};
+$('#escol').onclick=e=>{const b=e.target.closest('[data-stc]');if(!b||!E)return;const a=E.anno[E.sel];if(!a||a.t!=='st')return;edPush();a.col=b.dataset.stc||undefined;if(!a.col)delete a.col;stDraw();edSoon()};
+$('#esrot').oninput=e=>{if(!E)return;const a=E.anno[E.sel];if(!a||a.t!=='st')return;a.r=+e.target.value;$('#esrotv').textContent=e.target.value+'°';edSoon()};
+$('#estf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!E)return;try{let src;try{src=await createImageBitmap(f)}catch(x){src=await loadImg(f)}
+ const k=Math.min(1,320/Math.max(src.width,src.height)),W=Math.max(1,Math.round(src.width*k)),H=Math.max(1,Math.round(src.height*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(src,0,0,W,H);
+ if($('#estbg').checked){const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);if(m>238)p[i+3]=0;else if(m>212)p[i+3]=Math.round(p[i+3]*(238-m)/26)}x.putImageData(d,0,0)}
+ const u=c.toDataURL('image/png');S.stickers=[u,...(S.stickers||[]).filter(v=>v!==u)].slice(0,40);save();E.stImg=u;stCat='Benim';stDraw();toast('Çıkartmalarına eklendi; fotoğrafa dokunarak yerleştir')}catch(x){toast('Görsel okunamadı')}};
 const tPt=(f,a)=>{if(a.t==='st'){[a.x,a.y]=f(a.x,a.y)}else a.pts=a.pts.map(p=>f(p[0],p[1]))};
 function edXform(f,cropF){E.anno.forEach(a=>tPt(f,a));[E.cx,E.cy]=f(E.cx,E.cy);E.crop=cropF(E.crop)}
 $('#easp').onclick=e=>{const b=e.target.closest('.chip');if(!b||!E)return;const a=ASPECTS.find(x=>x[0]===b.dataset.k);E.aspK=a[0];E.asp=a[2];if(a[0]==='f')E.tool='crop';edSync();edSoon()};
 $('#efil').onclick=e=>{const b=e.target.closest('.chip');if(!b||!E)return;const f=FILTERS.find(x=>x[0]===b.dataset.k);E.fil=f[0];E.adj=Object.assign({},f[2]);edSync();edSoon()};
 $('#ecol').onclick=e=>{const b=e.target.closest('.sw2');if(!b||!E)return;if(E.tool==='mk')E.mcol=b.dataset.c;else E.pcol=b.dataset.c;edSync()};
-$('#estk').onclick=e=>{const b=e.target.closest('.stk');if(!b||!E)return;E.stCh=b.dataset.ch;if(E.sel>=0&&E.anno[E.sel]&&E.anno[E.sel].t==='st'){edPush();E.anno[E.sel].ch=E.stCh;edSoon()}edSync()};
+$('#estk').onclick=e=>{if(!E)return;const xb=e.target.closest('[data-sx]');if(xb){e.stopPropagation();const u=(S.stickers||[]).filter(okImg)[+xb.dataset.sx];S.stickers=(S.stickers||[]).filter(v=>v!==u);if(E.stImg===u)E.stImg=null;save();stDraw();return}
+ const b=e.target.closest('.stk');if(!b)return;if(b.dataset.si!=null){E.stImg=(S.stickers||[]).filter(okImg)[+b.dataset.si]}else{E.stImg=null;E.stCh=b.dataset.ch}
+ const a=E.anno[E.sel];if(a&&a.t==='st'){edPush();if(E.stImg){a.img=E.stImg;delete a.ch}else{a.ch=E.stCh;delete a.img}edSoon()}stDraw()};
 document.querySelector('#ed .etabs').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||!E)return;E.tool=b.dataset.tool;if(E.tool!=='st')E.sel=-1;edSync();edSoon()};
 $('#ewid').oninput=e=>{if(!E)return;if(E.tool==='mk')E.mw=+e.target.value;else E.pw=+e.target.value;$('#ewidv').textContent=e.target.value};
 $('#essz').oninput=e=>{if(!E)return;E.stSize=+e.target.value/100;const a=E.anno[E.sel];if(a&&a.t==='st'){a.s=E.stSize;edSoon()}};
@@ -900,33 +953,42 @@ function edPush(){E.undo.push(JSON.stringify(E.anno));if(E.undo.length>60)E.undo
 document.querySelectorAll('#ed [data-act2]').forEach(b=>b.onclick=()=>{if(!E)return;const k=b.dataset.act2;
  if(k==='undo'){const u=E.undo.pop();if(u!=null){E.anno=JSON.parse(u);E.sel=-1;edSoon()}}
  else if(k==='clear'){if(E.anno.some(a=>a.t!=='st')){edPush();E.anno=E.anno.filter(a=>a.t==='st');edSoon()}}
- else if(k==='stdel'){if(E.sel>=0){edPush();E.anno.splice(E.sel,1);E.sel=-1;edSoon()}}
+ else if(k==='stdel'){if(E.sel>=0){edPush();E.anno.splice(E.sel,1);E.sel=-1;edSync();edSoon()}}
+ else if(/^st(flip|flipv|rot|dup|front)$/.test(k)){const a=E.anno[E.sel];if(!a||a.t!=='st')return;edPush();
+  if(k==='stflip')a.fx=-(a.fx||1);else if(k==='stflipv')a.fy=-(a.fy||1);else if(k==='strot')a.r=(((a.r||0)+90+180)%360)-180;
+  else if(k==='stdup'){const b=JSON.parse(JSON.stringify(a));b.x=Math.min(.95,a.x+.06);b.y=Math.min(.95,a.y+.06);E.anno.push(b);E.sel=E.anno.length-1}
+  else if(k==='stfront'){E.anno.splice(E.sel,1);E.anno.push(a);E.sel=E.anno.length-1}stDraw();edSoon()}
  else if(k==='ocr')edOcr(false);else if(k==='ocrall')edOcr(true)});
 document.querySelectorAll('#ed [data-rot]').forEach(b=>b.onclick=()=>{if(!E)return;const d=+b.dataset.rot;E.rot+=E.flip?-d:d;
- if(d>0)edXform((x,y)=>[1-y,x],c=>({x:1-(c.y+c.h),y:c.x,w:c.h,h:c.w}));else edXform((x,y)=>[y,1-x],c=>({x:c.y,y:1-(c.x+c.w),w:c.h,h:c.w}));edSoon()});
-$('#eflip').onclick=()=>{if(!E)return;E.flip=!E.flip;edXform((x,y)=>[1-x,y],c=>({x:1-(c.x+c.w),y:c.y,w:c.w,h:c.h}));edSoon()};
+ if(d>0)edXform((x,y)=>[1-y,x],c=>({x:1-(c.y+c.h),y:c.x,w:c.h,h:c.w}));else edXform((x,y)=>[y,1-x],c=>({x:c.y,y:1-(c.x+c.w),w:c.h,h:c.w}));E.anno.forEach(a=>{if(a.t==='st')a.r=(((a.r||0)+d+540)%360)-180});edSoon()});
+$('#eflip').onclick=()=>{if(!E)return;E.flip=!E.flip;edXform((x,y)=>[1-x,y],c=>({x:1-(c.x+c.w),y:c.y,w:c.w,h:c.h}));E.anno.forEach(a=>{if(a.t==='st'){a.fx=-(a.fx||1);a.r=-(a.r||0)}});edSoon()};
 $('#ereset').onclick=()=>{if(!E)return;edPush();Object.assign(E,{rot:0,flip:false,z:1,cx:.5,cy:.5,fil:'n',adj:{b:0,c:0,s:0,w:0,n:0},crop:{x:.05,y:.05,w:.9,h:.9},anno:[],sel:-1});const a=ASPECTS.find(x=>x[0]===E.aspK0);E.aspK=a[0];E.asp=a[2];edSync();edSoon()};
 $('#ez').oninput=e=>{if(!E)return;E.z=+e.target.value;edSoon()};
 document.querySelectorAll('#ed [data-adj]').forEach(r=>r.oninput=()=>{if(!E)return;E.adj[r.dataset.adj]=+r.value;E.fil='';r.nextElementSibling.textContent=r.value;edSync();edSoon()});
+let PT=new Map(),pinch=null;
 {let pd=null;const cv=$('#ec');
  const at=e=>{const r=cv.getBoundingClientRect(),D=E.disp,g=D.g;const px=(e.clientX-r.left)/r.width*g.vw+g.sx,py=(e.clientY-r.top)/r.height*g.vh+g.sy;return{nx:px/D.RW,ny:py/D.RH,dx:e.clientX-r.left,dy:e.clientY-r.top,s:r.width/g.vw}};
- cv.addEventListener('pointerdown',e=>{if(!E||!E.disp)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const P=at(e),D=E.disp,M=Math.max(D.RW,D.RH);
+ cv.addEventListener('pointerdown',e=>{if(!E||!E.disp)return;e.preventDefault();cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PT.size===2&&E.tool==='st'&&E.anno[E.sel]&&E.anno[E.sel].t==='st'){const [p1,p2]=[...PT.values()],a=E.anno[E.sel];pinch={a,d0:Math.hypot(p2.x-p1.x,p2.y-p1.y),g0:Math.atan2(p2.y-p1.y,p2.x-p1.x),s0:a.s,r0:a.r||0};pd=null;return}
+  const P=at(e),D=E.disp,M=Math.max(D.RW,D.RH);
   if(E.tool==='pen'||E.tool==='mk'){edPush();const wpx=E.tool==='mk'?E.mw*2.4:E.pw;const a={t:E.tool,c:E.tool==='mk'?E.mcol:E.pcol,w:wpx/P.s/M,pts:[[P.nx,P.ny]]};E.anno.push(a);pd={m:'draw',a};edSoon();return}
   if(E.tool==='st'){let hit=-1;E.anno.forEach((a,i)=>{if(a.t==='st'){const d=Math.hypot((a.x-P.nx)*D.RW,(a.y-P.ny)*D.RH)*P.s;if(d<a.s*M*P.s*.6+10)hit=i}});
-   edPush();if(hit<0){E.anno.push({t:'st',ch:E.stCh,x:P.nx,y:P.ny,s:E.stSize});hit=E.anno.length-1}E.sel=hit;const a=E.anno[hit];pd={m:'st',a,ox:a.x-P.nx,oy:a.y-P.ny};$('#essz').value=Math.round(a.s*100);edSoon();return}
+   if(PT.size>=2)return;edPush();if(hit<0){const na={t:'st',x:P.nx,y:P.ny,s:E.stSize,r:0};if(E.stImg)na.img=E.stImg;else na.ch=E.stCh;E.anno.push(na);hit=E.anno.length-1}E.sel=hit;const a=E.anno[hit];pd={m:'st',a,ox:a.x-P.nx,oy:a.y-P.ny};stDraw();edSoon();return}
   if(E.tool==='crop'&&E.aspK==='f'){const c=E.crop,R2={x:c.x*D.RW*P.s,y:c.y*D.RH*P.s,w:c.w*D.RW*P.s,h:c.h*D.RH*P.s},T=26;
    const near=(a,b)=>Math.abs(a-b)<T,l=near(P.dx,R2.x),r=near(P.dx,R2.x+R2.w),t=near(P.dy,R2.y),bm=near(P.dy,R2.y+R2.h),inside=P.dx>R2.x&&P.dx<R2.x+R2.w&&P.dy>R2.y&&P.dy<R2.y+R2.h;
    const inY=P.dy>R2.y-T&&P.dy<R2.y+R2.h+T,inX=P.dx>R2.x-T&&P.dx<R2.x+R2.w+T;
    const ed={l:l&&inY,r:r&&inY,t:t&&inX,b:bm&&inX};if(ed.l||ed.r||ed.t||ed.b){pd={m:'cr',ed,c0:{...c},P0:P};return}if(inside){pd={m:'cm',c0:{...c},P0:P};return}return}
   pd={m:'pan',x:e.clientX,y:e.clientY,cx:E.cx,cy:E.cy}});
- cv.addEventListener('pointermove',e=>{if(!pd||!E||!E.disp)return;const P=at(e);
+ cv.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&PT.size>=2){const [p1,p2]=[...PT.values()],d=Math.hypot(p2.x-p1.x,p2.y-p1.y),g=Math.atan2(p2.y-p1.y,p2.x-p1.x);pinch.a.s=Math.min(.8,Math.max(.03,pinch.s0*d/Math.max(1,pinch.d0)));pinch.a.r=Math.round((((pinch.r0+(g-pinch.g0)*180/Math.PI)+540)%360)-180);edSoon();return}
+  if(!pd||!E||!E.disp)return;const P=at(e);
   if(pd.m==='draw'){const q=pd.a.pts[pd.a.pts.length-1];if(Math.hypot(P.nx-q[0],P.ny-q[1])>.0025){pd.a.pts.push([P.nx,P.ny]);edSoon()}return}
   if(pd.m==='st'){pd.a.x=P.nx+pd.ox;pd.a.y=P.ny+pd.oy;edSoon();return}
   if(pd.m==='cm'){const c=pd.c0;E.crop={x:Math.min(Math.max(c.x+P.nx-pd.P0.nx,0),1-c.w),y:Math.min(Math.max(c.y+P.ny-pd.P0.ny,0),1-c.h),w:c.w,h:c.h};edSoon();return}
   if(pd.m==='cr'){const c=pd.c0,m=.04;let x0=c.x,y0=c.y,x1=c.x+c.w,y1=c.y+c.h;const nx=Math.min(Math.max(P.nx,0),1),ny=Math.min(Math.max(P.ny,0),1);
    if(pd.ed.l)x0=Math.min(nx,x1-m);if(pd.ed.r)x1=Math.max(nx,x0+m);if(pd.ed.t)y0=Math.min(ny,y1-m);if(pd.ed.b)y1=Math.max(ny,y0+m);E.crop={x:x0,y:y0,w:x1-x0,h:y1-y0};edSoon();return}
   if(pd.m==='pan'){const R=E.disp,s=R.g.vw/R.W;E.cx=pd.cx-(e.clientX-pd.x)*s/R.RW;E.cy=pd.cy-(e.clientY-pd.y)*s/R.RH;edSoon()}});
- const up=()=>{pd=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ const up=e=>{PT.delete(e.pointerId);if(PT.size<2&&pinch){pinch=null;stDraw()}pd=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{if(!E||E.aspK==='f'||E.tool!=='crop')return;e.preventDefault();E.z=Math.min(4,Math.max(1,E.z*(e.deltaY<0?1.08:1/1.08)));edSync();edSoon()},{passive:false});}
 window.addEventListener('resize',()=>{if(E)edSoon()});
 async function srcFrom(x){if(x instanceof Blob){try{return await createImageBitmap(x)}catch(e){return await loadImg(x)}}
@@ -935,7 +997,7 @@ async function srcFrom(x){if(x instanceof Blob){try{return await createImageBitm
 function editImage(source,opt={}){return new Promise(async res=>{let src;try{src=await srcFrom(source)}catch(e){toast('Fotoğraf açılamadı');res(null);return}
  const a=ASPECTS.find(x=>x[0]===(opt.aspect||'o'))||ASPECTS[1];
  E={src,rot:0,flip:false,z:1,cx:.5,cy:.5,aspK:a[0],aspK0:a[0],asp:a[2],crop:{x:.05,y:.05,w:.9,h:.9},fil:'n',adj:{b:0,c:0,s:0,w:0,n:0},anno:[],undo:[],sel:-1,
-  tool:opt.tool||'crop',pcol:'#e5484d',mcol:'#ffd84d',pw:5,mw:8,stCh:'⭐',stSize:.14,max:opt.max||1600,ocr:opt.onText||null,res};
+  tool:opt.tool||'crop',pcol:'#e5484d',mcol:'#ffd84d',pw:5,mw:8,stCh:'⭐',stImg:null,stSize:.14,max:opt.max||1600,ocr:opt.onText||null,res};
  $('#essz').value=14;$('#ed').classList.add('show');edSync();edDraw()})}
 function edFinish(ok){if(!E)return;const D=E;
  if(!ok){E=null;$('#ed').classList.remove('show');D.res(null);return}
