@@ -208,7 +208,7 @@ body.idragging{cursor:grabbing}
 .tile .fic{display:none}
 :root .tile.sub .fic{display:grid;position:absolute;right:10px;top:10px;width:30px;height:30px;place-items:center;border-radius:8px;background:var(--c);color:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.35);z-index:2}
 :root .tile.sub .fic svg{width:18px;height:18px}
-:root .tile.sub .cnt::before{content:"Alt kategori · "!important}
+:root .tile.sub .cnt::before{content:""!important}
 .lblrow{flex-wrap:wrap}:root .tile.sub .cnt{padding-right:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}:root .tile.sub .pinic{right:46px}
 .lbl.ic{white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;font-size:15px}
 .lbl.ic svg{width:18px;height:18px;color:var(--mute)}.lbl.ic em{font-style:normal;color:var(--mute);font-weight:600}
@@ -223,7 +223,7 @@ body.idragging{cursor:grabbing}
 :root .grid.listv .tile::before{display:none!important}
 :root .grid.listv .tile>span:last-child{order:1;flex:1;min-width:0}
 :root .grid.listv .tile .cnt{order:2;margin-left:auto;background:var(--panel)!important;color:var(--mute)!important;padding:2px 9px;border-radius:999px;font-size:12.5px;opacity:1;white-space:nowrap}
-:root .grid.listv .tile.sub .cnt::before{content:"alt kategori · "!important}
+:root .grid.listv .tile.sub .cnt::before{content:""!important}
 :root .grid.listv .tile.sub{background:color-mix(in srgb,var(--c) 20%,var(--card))!important}
 :root .grid.listv .tile.sub .cnt{padding-right:9px}:root .grid.listv .tile.sub .fic{position:static;order:0;width:38px;height:38px;border-radius:10px;flex:none}
 :root .grid.listv .tile.sub.photo .fic{display:none}
@@ -266,8 +266,9 @@ nav a .pinic{width:13px;height:13px;opacity:.55;flex:none}
 :root .tile.sub .cnt::before{content:"↳ alt kategori · ";font-weight:600}
 :root .tile.sub.photo{border-left:7px solid var(--c);color:#fff}
 .sublbl{display:inline-block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--mute);padding:3px 10px;border-radius:999px;background:var(--panel);line-height:1.2}
-.chimg{width:52px;height:52px;border-radius:14px;background:var(--c) center/cover no-repeat;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 4px 12px -6px rgba(0,0,0,.4)}
-.chimg svg{width:26px;height:26px}
+.chead:has(.chimg){align-items:center!important}
+.chimg{width:36px;height:36px;border-radius:10px;background:var(--c) center/cover no-repeat;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 4px 12px -6px rgba(0,0,0,.4)}
+.chimg svg{width:20px;height:20px}
 .chtx2{flex:1;min-width:0}.chtx2 h1{text-wrap:pretty}
 .chead{align-items:flex-start!important;gap:12px!important}.chead h1{padding-top:2px}.chead .more,.chead .lockb,.chead .cbtn{flex:none}
 h1.l1{font-size:calc(30px*var(--k))!important;line-height:1.12}h1.l2{font-size:calc(25px*var(--k))!important;line-height:1.15}
@@ -491,7 +492,7 @@ const FSZ={s:.85,m:1,l:1.25,xl:1.55,xxl:1.95},FWT={300:'İnce',400:'Normal',600:
 function fmtStyle(f){if(!f)return'';const s=[];if(f.c&&/^#[0-9a-f]{6}$/i.test(f.c))s.push('color:'+f.c);if(f.sz&&FSZ[f.sz])s.push(`font-size:calc(16px*var(--k)*${FSZ[f.sz]})`,'line-height:1.3');
  if(f.w&&FWT[f.w])s.push('font-weight:'+f.w);if(f.i)s.push('font-style:italic');if(f.u)s.push('text-decoration:underline');if(f.ff&&FFAM[f.ff])s.push('font-family:'+FFAM[f.ff]);return s.join(';')}
 function txtHTML(i){const st=fmtStyle(i.fmt);return i.text?`<span class="t"${st?` style="${st}"`:''}>${linkify(i.text)}</span>`:''}
-const UIDEF={card:'3d',notes:'card',tint:'soft',font:'m',theme:'auto',fw:'400',ff:'figtree',catView:'card',subView:'card'};
+const UIDEF={card:'3d',notes:'card',tint:'soft',font:'m',theme:'auto',fw:'400',ff:'figtree',catView:'card',subView:'list'};
 const VTI={card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>'};
 const vtHTML=k=>{const v=ui()[k];return `<div class="vt" data-vk="${k}" role="group" aria-label="Görünüm">${['card','list'].map(x=>`<button data-vv="${x}" class="${v===x?'on':''}" aria-label="${x==='card'?'Kart görünümü':'Liste görünümü'}">${VTI[x]}${x==='card'?'Kart':'Liste'}</button>`).join('')}</div>`};
 const gridCls=k=>ui()[k]==='list'?' listv':'';
@@ -620,7 +621,8 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 12:31',t:'Hayır az önceki hali daha güzeldi sadece alt kategori adında fotoğraf yanında etiket daha iyi olur'},
  {d:'5 Aralık 2026 · 12:34',t:'(Ekran görüntüsü: Kitaplar sayfası, alt kategoriler liste görünümünde) Bu görüntü güzel ve sade.'},
  {d:'5 Aralık 2026 · 12:34',t:'(Ekran görüntüsü: kapak fotoğraflı uzun adlı alt kategori satırı) Burası karışık.'},
- {d:'5 Aralık 2026 · 12:35',t:'(Ekran görüntüsü: Stres yönetimi alt kategorisi sayfası) Burası da karışık.'}
+ {d:'5 Aralık 2026 · 12:35',t:'(Ekran görüntüsü: Stres yönetimi alt kategorisi sayfası) Burası da karışık.'},
+ {d:'5 Aralık 2026 · 12:45',t:'(Ekran görüntüsü: alt kategoriler liste görünümü) Bütün alt kategoriler böyle görünsün kategori ismi büyük simge olacaksa da küçük üstünde tekrar alt kategori yazması gerekmiyor zaten üst kategorisinin ismi yukarıda yazıyor'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -637,7 +639,7 @@ create policy "notlarim foto ekle" on storage.objects for insert to authenticate
 create policy "notlarim foto sil" on storage.objects for delete to authenticated using (bucket_id = 'notlarim' and (storage.foldername(name))[1] = auth.uid()::text);</pre>
 <h2>Şifreler</h2><p><b>Şifreler</b> kategorisi bir ana şifreyle kilitlenir. Şifreler cihazında şifrelenir; eşitleme sunucusuna yalnızca okunamaz hâli gider. İlk girişte ana şifreni belirle; unutursan kayıtlı şifreler geri getirilemez. Kilidi açınca güncel şifre ve kullanıcı adı görünür, <b>Göster</b> ve <b>Kopyala</b> ile kullanırsın. ⋯ › <b>Şifreyi güncelle</b> dediğinde eskisi tarihiyle <b>Önceki şifreler</b>'e geçer. Şifreler 5 dakika işlem yapılmazsa ya da uygulamadan 1 dakika çıkınca kendiliğinden kilitlenir. İçine alt kategoriler (ör. Banka, Sosyal medya) açabilirsin; onlar da kilitlidir.</p>
 <h2>Not sayfası</h2><p>Bir notun üzerine dokununca not tam sayfa açılır. Yazısını doğrudan düzeltebilir, alt satırlara yazmaya devam edebilirsin; fotoğraflar yazının arasında, eklediğin yerde görünür. Alttaki çubukta: <b>Aa</b> yazı biçimi, ☑ yapılacak kutusu (☐ işaretine dokununca ☑ olur), 📎 yazının istediğin yerine fotoğraf ekler, kalem simgesi seçili fotoğrafı düzenleyiciye açar. Fotoğrafa dokununca düzenleyebilir, büyütebilir ya da nottan çıkarabilirsin. Üstte geri al, paylaş, ⋯ (taşı, kopyala, geçmiş, sil) ve ✓ (bitti) var; geri ya da ✓ ile çıkınca değişiklikler kaydedilir ve eski yazı geçmişe tarihiyle eklenir.</p>
-<h2>Alt kategoriler</h2><p>Alt kategoriler ana kategorilerden farklı görünür: klasör sekmesi olmayan, solunda kalın renk şeridi bulunan daha ince kartlar; üzerinde “↳ alt kategori” yazar. Bir alt kategorinin sayfasında başlığın üstünde hangi kategorinin içinde olduğu yazar; kenar çubuğunda da içeri girintili ve daha küçük görünür.</p>
+<h2>Alt kategoriler</h2><p>Alt kategoriler, bir kategorinin sayfasında “Alt kategoriler” başlığı altında, solunda renkli klasör simgesi (ya da kapak fotoğrafı) olan satırlar olarak görünür; altında kaç not ve alt kategori olduğu yazar. İstersen Kart görünümüne geçebilirsin. Bir alt kategorinin sayfasında adı büyük yazar, yanında küçük simgesi durur; hangi kategorinin içinde olduğu en üstteki yolda görünür. Kenar çubuğunda alt kategoriler içeri girintili ve daha küçük görünür.</p>
 <h2>Kopyalamak</h2><p>Bir maddenin ⋯ menüsünde <b>Başka kategoriye kopyala</b> var; seçtiğin kategoriye aynısı (yazısı, fotoğrafları, rengi ve yazı biçimiyle) eklenir, asıl madde yerinde kalır. Aynı kategoriyi seçersen hemen altına bir kopyası gelir. Şifre kayıtları yalnızca Şifreler içine kopyalanır.</p>
 <h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
 <h2>Kategoriye kapak fotoğrafı</h2><p>Kategori ya da alt kategori eklerken veya kategori sayfasındaki ⋯ › <b>Adını / rengini / fotoğrafını değiştir</b>'den <b>Kapak fotoğrafı seç</b>'e bas. Kutucukta adın yerine fotoğraf görünür. <b>Fotoğraf ve ad</b> seçersen ad fotoğrafın altında yazar, <b>Yalnızca fotoğraf</b> seçersen sadece fotoğraf kalır. Kenar çubuğunda küçük fotoğrafla birlikte ad yine görünür.</p>
@@ -721,7 +723,7 @@ function render(){
  const hl=c.name.length>38?' class="l2"':c.name.length>20?' class="l1"':'';
  const ph=okImg(c.img),showIc=ph||pc;
  const ic=showIc?`<span class="chimg" style="--c:${esc(c.color)}${ph?`;background-image:${imCss(c.img)}`:''}">${ph?'':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>'}</span>`:'';
- v.innerHTML=`<div class="chead">${ic}<div class="chtx2">${pc?'<span class="sublbl">Alt kategori</span>':''}<h1${hl}>${esc(c.name)}</h1></div><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
+ v.innerHTML=`<div class="chead">${ic}<div class="chtx2"><h1${hl}>${esc(c.name)}</h1></div><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
   (quick?'':(ks.length?`<div class="lblrow"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}</div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
   (quick?'':`<div class="lblrow notesh"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Notlar <em>${ord.length}</em></p></div>`)+
   `<form class="addf" id="addf"><input id="addi" placeholder="${esc(p.length===1&&PH[p[0].id]||'Yeni not yaz')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
@@ -750,7 +752,7 @@ $('#q').oninput=e=>{q=e.target.value.trim();render()};
 
 function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').focus(),30)}
 // Yenile: önce notları çeker (hızlı). Uygulamanın yeni sürümü varsa yalnızca o zaman sayfayı yeniden yükler.
-const APPVER='27';
+const APPVER='28';
 async function newerVersion(){if(!GH)return false;try{const r=await Promise.race([fetch('version.txt?t='+Date.now(),{cache:'no-store'}),new Promise((_,no)=>setTimeout(()=>no(),4000))]);if(!r.ok)return false;const v=(await r.text()).trim();return !!v&&v!==APPVER}catch(e){return false}}
 function updateNow(){try{localStorage.setItem('notlarim-reload',Date.now());sessionStorage.setItem('notlarim-cur',cur||'')}catch(e){}
  (async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())})()}
