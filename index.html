@@ -204,6 +204,20 @@ nav a b{font-size:calc(16px*var(--k))}
 .tile.drop-on{transform:scale(1.05)!important}
 .it.drop-before{box-shadow:inset 0 3px 0 var(--acc)!important}.it.drop-after{box-shadow:inset 0 -3px 0 var(--acc)!important}
 body.idragging{cursor:grabbing}
+/* sabitleme ve sıralama */
+.tile .pinic{position:absolute;right:10px;top:10px;width:18px;height:18px;opacity:.75;z-index:2}
+.tile.photo .pinic{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+nav a .pinic{width:13px;height:13px;opacity:.55;flex:none}
+.tile.drop-before{box-shadow:-6px 0 0 var(--acc)!important}.tile.drop-after{box-shadow:6px 0 0 var(--acc)!important}
+.hbar{display:flex;gap:8px;margin:-6px 0 16px;flex-wrap:wrap}
+.ordl{list-style:none;margin:0;padding:0;max-height:60vh;overflow-y:auto}
+.ordl li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ordl li i{width:14px;height:14px;border-radius:4px;flex:none}
+.ordl li b{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ordl li button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--mute);flex:none}
+.ordl li button:hover{background:var(--panel);color:var(--ink)}.ordl li button:disabled{opacity:.25}
+.ordl li button.pon{color:var(--acc)}.ordl li button svg{width:18px;height:18px}
+.ordl li.pinned{background:color-mix(in srgb,var(--sticky) 22%,transparent)}
 /* alt kategoriler ana kategorilerden ayrı görünsün */
 :root .tile.sub{border-radius:14px!important;min-height:92px;background:color-mix(in srgb,var(--c) 30%,var(--card))!important;border:1.5px solid color-mix(in srgb,var(--c) 70%,#000 0%);border-left:7px solid var(--c);box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 14px -10px rgba(0,0,0,.3)!important;transform:none!important;color:var(--ink)}
 :root .tile.sub::before{display:none}
@@ -444,7 +458,17 @@ ensureSifre();
 let cur=null,q='',undoData=null,tt=0;
 
 const cat=id=>S.cats.find(c=>c.id===id);
-const kids=id=>S.cats.filter(c=>c.parent===id);
+const pinSort=a=>[...a.filter(c=>c.pin),...a.filter(c=>!c.pin)];
+const kids=id=>pinSort(S.cats.filter(c=>(c.parent||null)===(id||null)));
+const PINSVG='<svg class="pinic" viewBox="0 0 24 24" fill="currentColor" aria-label="Sabitlendi"><path d="M14.5 2.8l6.7 6.7-2.3.8-3.4 3.4.4 4.6-1.6 1.6-4.3-4.3-5.4 5.4-1.4-1.4 5.4-5.4-4.3-4.3 1.6-1.6 4.6.4 3.4-3.4z"/></svg>';
+function moveCat(c,t,after){const a=S.cats;a.splice(a.indexOf(c),1);a.splice(a.indexOf(t)+(after?1:0),0,c)}
+// Sıralama penceresi: kardeş kategorileri yukarı/aşağı taşı, sabitle
+function orderDlg(parent){const P=parent?cat(parent):null;
+ const draw=b=>{const L=kids(parent);b.querySelector('.ordl').innerHTML=L.map((c,i)=>{const up=i>0&&!!L[i-1].pin===!!c.pin,dn=i<L.length-1&&!!L[i+1].pin===!!c.pin;
+   return `<li class="${c.pin?'pinned':''}" data-c="${esc(c.id)}"><i style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b><button data-o="pin" class="${c.pin?'pon':''}" aria-label="${c.pin?'Sabitlemeyi kaldır':'Sabitle'}">${PINSVG}</button><button data-o="up" ${up?'':'disabled'} aria-label="Yukarı">↑</button><button data-o="dn" ${dn?'':'disabled'} aria-label="Aşağı">↓</button></li>`}).join('')};
+ dlg(`<h2>${P?esc(P.name)+' · alt kategorileri sırala':'Kategorileri sırala'}</h2><p class="sub" style="margin:0 0 8px">Raptiye ile sabitlediğin kategoriler her zaman en başta durur. Oklarla sırayı değiştir; kutucukları sürükleyerek de sıralayabilirsin.</p><ul class="ordl"></ul><div class="btns"><button class="pbtn" data-act="cancel">Tamam</button></div>`,b=>{draw(b);
+  b.querySelector('.ordl').onclick=e=>{const x=e.target.closest('button[data-o]');if(!x)return;const c=cat(x.closest('li').dataset.c),L=kids(parent),i=L.indexOf(c);
+   if(x.dataset.o==='pin'){if(c.pin)delete c.pin;else c.pin=1}else{const o=L[i+(x.dataset.o==='up'?-1:1)];if(!o)return;moveCat(c,o,x.dataset.o==='dn')}save();draw(b)}})}
 const items=id=>S.items.filter(i=>i.cat===id);
 const deep=id=>[id,...kids(id).flatMap(k=>deep(k.id))];
 const countDeep=id=>{const ids=deep(id);return S.items.filter(i=>ids.includes(i.cat)).length};
@@ -460,7 +484,7 @@ function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').style.display=un
 $('#tundo').onclick=()=>{if(!undoData)return;S=JSON.parse(undoData);undoData=null;if(cur&&!cat(cur))cur=null;save();$('#toast').classList.remove('show')};
 
 const GRIP='<span class="grip" aria-label="Sürükle"><svg width="12" height="18" viewBox="0 0 12 18"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg></span>';
-function treeHTML(parent,d){return S.cats.filter(c=>c.parent===parent&&c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${d>1?'nest ':''}${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b><span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
+function treeHTML(parent,d){return kids(parent).filter(c=>c.id!=='quick').map(c=>`<a data-open="${esc(c.id)}" data-par="${esc(c.parent||'')}" class="${d>1?'nest ':''}${c.id===cur&&!q?'on':''}${c.id===dragId?' drag':''}" style="padding-left:${8+d*16}px">${GRIP}${okImg(c.img)?`<i class="im" style="background-image:${imCss(c.img)}"></i>`:`<i style="background:${esc(c.color)}"></i>`}<b>${esc(c.name)}</b>${c.pin?PINSVG:''}<span>${countDeep(c.id)||''}</span></a>`+treeHTML(c.id,d+1)).join('')}
 function renderTree(){const qc=cat('quick');const on=x=>x===cur&&!q?'on':'';
  $('#tree').innerHTML=(qc?`<a data-open="quick" class="${on('quick')}"><i style="background:${esc(qc.color)}"></i><b>${esc(qc.name)}</b><span>${items('quick').length||''}</span></a>`:'')+
  `<a data-open="" class="${!cur&&!q?'on':''}"><i style="background:var(--ink)"></i><b>Kategoriler</b></a>`+treeHTML(null,1)+
@@ -517,7 +541,8 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 11:29',t:'(Ekran görüntüsü: uzun kategori yolu ve Yenile düğmesi) Burası çok düzensiz görünüyor'},
  {d:'5 Aralık 2026 · 11:32',t:'Başka kategoriye taşı yanında başka kategoriye kopyala seçeneği de olsun'},
  {d:'5 Aralık 2026 · 11:48',t:'(Ekran görüntüsü: iPhone Notlar sayfası) Fotoğrafı çeker çekmez düzenleyebileyim, fotoğraf netleyebileyim, alt kategorinin ana kategoriden farklı olduğu belli olsun, bir notun üzerine bastığımda görseldeki gibi bir sayfa açılsın eklediğim notları sadece madde madde değil de bu sayfaya yazılmış not veya yapıştırılmış fotoğraf olarak bütün halinde görüp düzenleyebileyim'},
- {d:'5 Aralık 2026 · 11:48',t:'Notun üzerine tıkladığımda not açılsın yani'}
+ {d:'5 Aralık 2026 · 11:48',t:'Notun üzerine tıkladığımda not açılsın yani'},
+ {d:'5 Aralık 2026 · 11:56',t:'Kategorilerin sıralamasını istediğim gibi değiştirebileyim bazı kategorileri sabitleyebileyim'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -543,6 +568,7 @@ create policy "notlarim foto sil" on storage.objects for delete to authenticated
 <p><b>İşaretli yazıyı madde yapmak:</b> Not fotoğrafında Marker ile bir ya da birkaç yazının üstünü boya, sonra <b>İşaretli yazıyı madde olarak ekle</b>'ye bas. Boyadığın her yazı okunur ve aynı kategoriye, fotoğraflı notun hemen altına ayrı bir madde olarak eklenir. <b>Tüm yazıyı oku</b> fotoğraftaki bütün yazıyı tek bir madde yapar. Türkçe ve İngilizce okur; ilk kullanımda okuma dosyaları indirildiği için birkaç saniye sürebilir. Okunan yazıyı kontrol et; el yazısında ve bulanık fotoğraflarda hata yapabilir.</p>
 <p><b>Ayarla</b> sekmesinde parlaklık, kontrast, doygunluk ve sıcaklığı kaydırıcılarla değiştirir ya da Canlı, Siyah-beyaz, Sıcak, Soğuk, Soluk filtrelerinden birini seçersin. <b>Sıfırla</b> her şeyi geri alır; <b>Kaydet</b> deyince yeni hâli kaydedilir.</p>
 <h2>Kategorileri sürükleyip taşımak</h2><p>Bir kategori kutucuğuna basılı tut (bilgisayarda fareyle tut) ve başka bir kategorinin kutucuğuna ya da kenar çubuğundaki adına bırak; o kategorinin alt kategorisi olur, içindeki notlar ve alt kategorileriyle birlikte. Bir alt kategoriyi yeniden ana kategori yapmak için üstteki yolda ya da kenar çubuğunda <b>Kategoriler</b>'in üstüne bırak. Hızlı eklenenler ve Şifreler taşınmaz.</p>
+<h2>Kategorileri sıralamak ve sabitlemek</h2><p>Kategoriler sayfasındaki <b>⇅ Sırala ve sabitle</b> düğmesi bir liste açar: oklarla sırayı değiştirir, raptiye ile istediğin kategorileri en başa sabitlersin. Sabitlenen kategoriler kutucukta ve kenar çubuğunda raptiye simgesiyle görünür ve her zaman en başta durur. Bir kategori kutucuğunu basılı tutup başka bir kutucuğun <b>sol ya da sağ kenarına</b> bırakırsan sırası değişir (kırmızı çizgi nereye gideceğini gösterir); <b>ortasına</b> bırakırsan onun alt kategorisi olur. Kategori sayfasındaki ⋯ menüsünde de <b>En başa sabitle</b>, <b>Sırasını değiştir</b> ve <b>Alt kategorileri sırala ve sabitle</b> var.</p>
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
 <h2>Arama</h2><p>Kenar çubuğundaki arama kutusu bütün notlarda arar.</p>
@@ -576,7 +602,7 @@ function renderPage(v,cr){cr.innerHTML='';
   v.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(PROMPTS[+b.dataset.cp].t,b));return}
  if(cur==='p:code'){v.innerHTML=`<div class="chead"><h1>Kaynak kodu</h1><button class="cbtn" id="cpsrc">Kopyala</button></div><p class="sub">Uygulamanın tek dosyalık HTML kodu.</p><pre class="src" id="src">Yükleniyor…</pre>`;
   loadSrc().then(t=>{const p=$('#src');if(p)p.textContent=t});$('#cpsrc').onclick=async e=>copy(await loadSrc(),e.currentTarget)}}
-function tile(c){const n=countDeep(c.id),k=kids(c.id).length,ph=okImg(c.img);return `<button class="tile${c.parent?' sub':''}${ph?' photo':''}${ph&&c.show==='photo'?' only':''}" style="--c:${esc(c.color)}${ph?`;--im:${imCss(c.img)}`:''}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}"><span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
+function tile(c){const n=countDeep(c.id),k=kids(c.id).length,ph=okImg(c.img);return `<button class="tile${c.parent?' sub':''}${ph?' photo':''}${ph&&c.show==='photo'?' only':''}" style="--c:${esc(c.color)}${ph?`;--im:${imCss(c.img)}`:''}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}">${c.pin?PINSVG:''}<span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
 function bodyHTML(i,meta){const L=i.img||[];const sm=meta?`<small>${esc(meta)}</small>`:'';if(!L.length)return txtHTML(i)+sm;
  if(L.some(x=>!IMGURL[x.p])&&!urlBusy)setTimeout(ensureUrls,0);const x=L[0];
  return `<div class="phrow"><button class="phb" data-act="photo" data-k="0" aria-label="Fotoğrafı aç">${IMGURL[x.p]?`<img src="${esc(IMGURL[x.p])}" alt="" loading="lazy">`:''}${L.length>1?`<span class="more">+${L.length-1}</span>`:''}</button><div class="phtx">${i.text?txtHTML(i):'<button class="addtxt" data-act="addtxt">+ Yazı ekle</button>'}${sm}</div></div>`}
@@ -604,7 +630,7 @@ function render(){
  if(q){const ql=q.toLocaleLowerCase('tr');const r=S.items.filter(i=>!(isSecret(i.cat)&&!i.sec)&&i.text.toLocaleLowerCase('tr').includes(ql));
   cr.innerHTML='';v.innerHTML=`<div class="chead"><h1>“${esc(q)}”</h1></div>`+(r.length?`<ul class="list">${r.map(i=>itemHTML(i,true)).join('')}</ul>`:`<div class="empty">Eşleşen not yok.</div>`);return}
  if(!cur||!cat(cur)){cur=null;cr.innerHTML='';
-  v.innerHTML=`<div class="chead"><h1>Kategoriler</h1></div><div class="grid">${S.cats.filter(c=>!c.parent).map(tile).join('')}<button class="tile add" data-act="newcat">+ Yeni kategori</button></div>`;return}
+  v.innerHTML=`<div class="chead"><h1>Kategoriler</h1></div><div class="hbar"><button class="pill" data-act="order" style="margin:0">⇅ Sırala ve sabitle</button></div><div class="grid">${kids(null).map(tile).join('')}<button class="tile add" data-act="newcat">+ Yeni kategori</button></div>`;return}
  if(isSecret(cur)){renderVault(v,cr);return}
  const c=cat(cur),p=path(cur),its=items(cur),quick=cur==='quick';
  cr.innerHTML=crumbsHTML(p.slice(0,-1));
@@ -1036,13 +1062,15 @@ document.addEventListener('click',e=>{
  else if(act==='newcat')catDlg('Yeni kategori',null,(n,col,img,show)=>{const c={id:uid(),name:n,color:col,parent:null};if(img){c.img=img;c.show=show}S.cats.push(c);save()});
  else if(act==='newsub')catDlg('Yeni alt kategori',null,(n,col,img,show)=>{const c={id:uid(),name:n,color:col,parent:cur};if(img){c.img=img;c.show=show}S.cats.push(c);save()});
  else if(act==='cmenu'){const c=cat(cur);const setc=(n,col,img,show)=>{c.name=n;c.color=col;if(img){c.img=img;c.show=show}else{delete c.img;delete c.show}save()};
-  const opts=[{t:'Adını / rengini / fotoğrafını değiştir',f:()=>catDlg('Kategoriyi düzenle',c,setc)}];
+  const opts=[{t:'Adını / rengini / fotoğrafını değiştir',f:()=>catDlg('Kategoriyi düzenle',c,setc)},{t:c.pin?'Sabitlemeyi kaldır':'En başa sabitle',f:()=>{if(c.pin)delete c.pin;else c.pin=1;save();toast(c.pin?'Sabitlendi; her zaman en başta durur':'Sabitleme kaldırıldı')}},{t:'Sırasını değiştir',f:()=>orderDlg(c.parent||null)}];
+  if(kids(c.id).length)opts.push({t:'Alt kategorileri sırala ve sabitle',f:()=>orderDlg(c.id)});
   if(okImg(c.img))opts.push({t:c.show==='photo'?'Fotoğrafın üstünde adı göster':'Yalnızca fotoğraf göster',f:()=>{c.show=c.show==='photo'?'both':'photo';save()}},{t:'Kapak fotoğrafını düzenle',f:async()=>{const out=await editImage(c.img,{aspect:'o',max:520});if(out){c.img=out.canvas.toDataURL('image/jpeg',0.8);save();toast('Kapak fotoğrafı güncellendi')}}},{t:'Kapak fotoğrafını kaldır',f:()=>{delete c.img;delete c.show;save()}});
   if(items(cur).some(i=>i.done))opts.push({t:'Tamamlananları temizle',f:()=>{snap();S.items=S.items.filter(i=>!(i.cat===cur&&i.done));save();toast('Tamamlananlar silindi',true)}});
   if(cur!=='quick')opts.push({t:'Kategoriyi sil',red:1,f:()=>delCat(c)});menu(c.name,opts)}
  else if(act==='lock'){lockVault();toast('Şifreler kilitlendi')}
  else if(act==='newpw')newPwDlg();
  else if(act==='pvclose')closePhoto();
+ else if(act==='order')orderDlg(null);
  else if(act==='crumbmore'){menu('Üst kategoriler',CRMID.map((x,d)=>({t:x.name,dot:x.color,d,f:()=>open(x.id)})))}
  else if(act==='pvprev'||act==='pvnext'){const P=pvAt;if(!P)return;const n=P.it.img.length;openPhoto(P.it,(P.k+(act==='pvnext'?1:-1)+n)%n)}
  else if(act==='pvedit'){const P=pvAt;if(!P)return;closePhoto();editNotePhoto(P.it,P.k)}
@@ -1143,7 +1171,10 @@ let ID=null; // {it,el,x,y,type,timer,active,ghost,target}
 const NODRAG='button,a,input,textarea,label,.chk,.phb,.ib,.pw';
 function idTargetAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
  if(ID.cat){const t=el.closest('.tile[data-open]:not(.add),#tree a[data-open],#crumbs a[data-open]');if(!t||t===ID.el)return null;const cid=t.dataset.open;
-  if(cid==='quick'||cid.startsWith('p:')||cid===ID.cat.id)return null;return{el:t,cid,top:!cid}}
+  if(cid.startsWith('p:')||cid===ID.cat.id)return null;
+  const tc=cat(cid);if(t.classList.contains('tile')&&tc&&(tc.parent||null)===(ID.cat.parent||null)){const r=t.getBoundingClientRect(),rel=(x-r.left)/r.width;
+   if(rel<.3||rel>.7||cid==='quick'||(tc.secret&&!tc.parent)||ID.cat.id==='quick'||(ID.cat.secret&&!ID.cat.parent))return{el:t,cid,pos:rel<.5?'before':'after'}}
+  if(cid==='quick')return null;return{el:t,cid,top:!cid}}
  const t=el.closest('.tile[data-open]:not(.add),#tree a[data-open],#crumbs a[data-open]');
  if(t){const cid=t.dataset.open;if(!cid||cid.startsWith('p:'))return null;return{el:t,cid}}
  const li=el.closest('.list .it[data-id],.creds .cred[data-id],.qcard[data-id]');if(li&&li!==ID.el){const r=li.getBoundingClientRect();return{el:li,item:li.dataset.id,after:y>r.top+r.height/2}}
@@ -1153,11 +1184,14 @@ function idStart(){if(!ID)return;ID.active=true;g=null;ID.el.classList.add('idra
  const gh=document.createElement('div');gh.className='ighost';gh.textContent=ID.cat?ID.cat.name:(ID.it.text||'Fotoğraflı not').split('\n')[0];document.body.appendChild(gh);ID.ghost=gh;idMove(ID.x,ID.y);
  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function idMove(x,y){ID.ghost.style.left=x+'px';ID.ghost.style.top=y+'px';idClear();const t=idTargetAt(x,y);ID.target=t;
- if(t){if(t.cid||t.top)t.el.classList.add('drop-on');else t.el.classList.add(t.after?'drop-after':'drop-before')}}
+ if(t){if(t.pos)t.el.classList.add('drop-'+t.pos);else if(t.cid||t.top)t.el.classList.add('drop-on');else t.el.classList.add(t.after?'drop-after':'drop-before')}}
 function idEnd(cancel){if(!ID)return;clearTimeout(ID.timer);const D=ID;ID=null;if(!D.active)return;
  D.ghost.remove();D.el.classList.remove('idrag-src');document.body.classList.remove('idragging');idClear();window.__idSuppress=Date.now();
  const t=D.target,it=D.it;if(cancel||!t)return;
+ if(D.cat&&t.pos){const c=D.cat,o=cat(t.cid);if(!o)return;if(!!o.pin!==!!c.pin){toast(c.pin?'Sabitlenmiş kategoriler en başta kalır':'Önce bu kategoriyi sabitle ya da sabitlenmişlerin arasına bırakma');return}
+  snap();moveCat(c,o,t.pos==='after');save();toast('Sıralama değişti',true);return}
  if(D.cat){const c=D.cat,to=t.top?null:t.cid;if((c.parent||null)===to)return;
+  if(c.id==='quick'||(c.secret&&!c.parent)){toast('Bu kategori başka bir kategorinin içine taşınamaz; yalnızca sırası değişir');return}
   if(to&&deep(c.id).includes(to)){toast('Bir kategori kendi alt kategorisine taşınamaz');return}
   if(isSecret(c.id)!==(to?isSecret(to):!!c.secret)){toast('Şifreler bölümüne kategori sürüklenemez, oradan da dışarı çıkarılamaz');return}
   snap();c.parent=to;save();const d=to?cat(to):null;toast(d?`“${c.name}” artık “${d.name}” içinde`:`“${c.name}” ana kategorilere taşındı`,true);return}
@@ -1166,7 +1200,7 @@ function idEnd(cancel){if(!ID)return;clearTimeout(ID.timer);const D=ID;ID=null;i
  const o=S.items.find(x=>x.id===t.item);if(!o||o.cat!==it.cat)return;const arr=S.items;arr.splice(arr.indexOf(it),1);arr.splice(arr.indexOf(o)+(t.after?1:0),0,it);save()}
 document.addEventListener('pointerdown',e=>{if(ID||e.button>0)return;
  const tl=e.target.closest('.grid .tile[data-open]:not(.add)');
- if(tl&&!tl.closest('.prev')){const c=cat(tl.dataset.open);if(!c||c.id==='quick'||(c.secret&&!c.parent))return;
+ if(tl&&!tl.closest('.prev')){const c=cat(tl.dataset.open);if(!c)return;
   ID={cat:c,el:tl,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,type:e.pointerType,active:false};if(e.pointerType!=='mouse')ID.timer=setTimeout(idStart,420);return}
  const el=e.target.closest('.list .it[data-id],.creds .cred[data-id],.qcard[data-id]');if(!el||e.target.closest(NODRAG))return;
  const it=S.items.find(x=>x.id===el.dataset.id);if(!it)return;if(isSecret(it.cat)&&!VKEY)return;
