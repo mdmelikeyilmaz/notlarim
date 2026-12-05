@@ -209,7 +209,17 @@ body.idragging{cursor:grabbing}
 :root .tile.sub .fic{display:grid;position:absolute;right:10px;top:10px;width:30px;height:30px;place-items:center;border-radius:8px;background:var(--c);color:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.35);z-index:2}
 :root .tile.sub .fic svg{width:18px;height:18px}
 :root .tile.sub .cnt::before{content:""!important}
-.lblrow{flex-wrap:wrap}:root .tile.sub .cnt{padding-right:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}:root .tile.sub .pinic{right:46px}
+.lblrow{flex-wrap:wrap}
+.ghost{min-height:34px;padding:0 10px;border-radius:9px;color:var(--mute);font-weight:600;font-size:14px;background:none}
+.ghost:hover{background:var(--panel);color:var(--ink)}
+form.addf.soft{gap:6px;padding:2px 0 8px}
+form.addf.soft input{background:var(--panel);border:1px solid transparent;min-height:44px}
+form.addf.soft input:focus{background:var(--bg);border-color:var(--line)}
+form.addf.soft input::placeholder{color:var(--mute);opacity:.8}
+form.addf.soft .camb{border:0;width:44px;min-height:44px;color:var(--mute);background:none}
+form.addf.soft .pbtn{display:none;min-height:44px;padding:0 16px}
+form.addf.soft:has(#addi:not(:placeholder-shown)) .pbtn{display:inline-flex;align-items:center}
+.empty2{color:var(--mute);font-size:14px;margin:4px 2px 0}:root .tile.sub .cnt{padding-right:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}:root .tile.sub .pinic{right:46px}
 .lbl.ic{white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;font-size:15px}
 .lbl.ic svg{width:18px;height:18px;color:var(--mute)}.lbl.ic em{font-style:normal;color:var(--mute);font-weight:600}
 .notesh{margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
@@ -622,7 +632,9 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 12:34',t:'(Ekran görüntüsü: Kitaplar sayfası, alt kategoriler liste görünümünde) Bu görüntü güzel ve sade.'},
  {d:'5 Aralık 2026 · 12:34',t:'(Ekran görüntüsü: kapak fotoğraflı uzun adlı alt kategori satırı) Burası karışık.'},
  {d:'5 Aralık 2026 · 12:35',t:'(Ekran görüntüsü: Stres yönetimi alt kategorisi sayfası) Burası da karışık.'},
- {d:'5 Aralık 2026 · 12:45',t:'(Ekran görüntüsü: alt kategoriler liste görünümü) Bütün alt kategoriler böyle görünsün kategori ismi büyük simge olacaksa da küçük üstünde tekrar alt kategori yazması gerekmiyor zaten üst kategorisinin ismi yukarıda yazıyor'}
+ {d:'5 Aralık 2026 · 12:45',t:'(Ekran görüntüsü: alt kategoriler liste görünümü) Bütün alt kategoriler böyle görünsün kategori ismi büyük simge olacaksa da küçük üstünde tekrar alt kategori yazması gerekmiyor zaten üst kategorisinin ismi yukarıda yazıyor'},
+ {d:'5 Aralık 2026 · 12:50',t:'(Ekran görüntüsü) Buralardaki alt kategori ekle ya da not ekle kısımları daha az dikkat çekici olursa daha sade ve temiz görünebilir.'},
+ {d:'5 Aralık 2026 · 12:51',t:'Devam et'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -724,10 +736,10 @@ function render(){
  const ph=okImg(c.img),showIc=ph||pc;
  const ic=showIc?`<span class="chimg" style="--c:${esc(c.color)}${ph?`;background-image:${imCss(c.img)}`:''}">${ph?'':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>'}</span>`:'';
  v.innerHTML=`<div class="chead">${ic}<div class="chtx2"><h1${hl}>${esc(c.name)}</h1></div><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
-  (quick?'':(ks.length?`<div class="lblrow"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}</div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
+  (quick?'':(ks.length?`<div class="lblrow"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>Alt kategoriler <em>${ks.length}</em></p><div class="acts">${ks.length>1?`<button class="pill" data-act="ordersub" style="margin:0;min-height:34px">⇅ Sırala</button>`:''}${vtHTML('subView')}<button class="ghost" data-act="newsub" aria-label="Alt kategori ekle">+ Ekle</button></div></div><div class="grid sm${gridCls('subView')}">${ks.map(tile).join('')}</div>`:`<button class="ghost" data-act="newsub" style="margin:0 0 6px -10px">+ Alt kategori ekle</button>`))+
   (quick?'':`<div class="lblrow notesh"><p class="lbl ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Notlar <em>${ord.length}</em></p></div>`)+
-  `<form class="addf" id="addf"><input id="addi" placeholder="${esc(p.length===1&&PH[p[0].id]||'Yeni not yaz')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
-  (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:`<div class="empty">${quick?'Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.':'Henüz madde yok. Yukarıdan ekleyebilirsin.'}</div>`);
+  `<form class="addf soft" id="addf"><input id="addi" placeholder="${esc(p.length===1&&PH[p[0].id]||'Yeni not yaz')}" autocomplete="off" enterkeyhint="done"><label class="camb" aria-label="Fotoğraflı not ekle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" multiple id="addph"></label><button class="pbtn">Ekle</button></form>`+
+  (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:(quick?'<div class="empty">Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.</div>':'<p class="empty2">Henüz not yok.</p>'));
  $('#addf').onsubmit=e=>{e.preventDefault();const t=$('#addi').value.trim();if(!t)return;S.items.push({id:uid(),cat:cur,text:t,done:false,ts:Date.now()});save();$('#addi').focus()};
  $('#addph').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#addi').value.trim();$('#addi').value='';photoNoteDlg(fs,{cat:cur},t)};
  ensureUrls();
@@ -752,7 +764,7 @@ $('#q').oninput=e=>{q=e.target.value.trim();render()};
 
 function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').focus(),30)}
 // Yenile: önce notları çeker (hızlı). Uygulamanın yeni sürümü varsa yalnızca o zaman sayfayı yeniden yükler.
-const APPVER='28';
+const APPVER='29';
 async function newerVersion(){if(!GH)return false;try{const r=await Promise.race([fetch('version.txt?t='+Date.now(),{cache:'no-store'}),new Promise((_,no)=>setTimeout(()=>no(),4000))]);if(!r.ok)return false;const v=(await r.text()).trim();return !!v&&v!==APPVER}catch(e){return false}}
 function updateNow(){try{localStorage.setItem('notlarim-reload',Date.now());sessionStorage.setItem('notlarim-cur',cur||'')}catch(e){}
  (async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())})()}
