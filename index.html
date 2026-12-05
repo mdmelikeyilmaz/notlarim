@@ -46,7 +46,7 @@ nav .grip{width:28px;height:36px;margin-left:-6px;display:grid;place-items:cente
 nav a:hover .grip{opacity:1}
 nav a.drag{background:var(--sticky);color:var(--stink);box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
 body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
-.rf{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:600}
+.rf{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:600}
 .rf svg{width:18px;height:18px}.rf.spin svg{animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .doc{max-width:720px}.doc h2{font-size:20px;margin:26px 0 8px}.doc p,.doc li{max-width:66ch}
@@ -60,8 +60,16 @@ main{padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px) 110px;max-width
 header{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-height:44px}
 .ham{display:none;width:44px;height:44px;border-radius:10px;place-items:center}
 .ham svg{width:24px;height:24px}
-.crumbs{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px}
-.crumbs a{cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.crumbs{flex:1;min-width:0;font-size:14px;color:var(--mute);display:flex;flex-wrap:nowrap;align-items:center;gap:2px;overflow:hidden;white-space:nowrap}
+.crumbs a{cursor:pointer;color:var(--mute);text-decoration:none;display:inline-block;max-width:34vw;overflow:hidden;text-overflow:ellipsis;padding:8px 6px;border-radius:8px;line-height:1.2}
+.crumbs a:hover{background:var(--panel);color:var(--ink)}
+.crumbs a:last-of-type{color:var(--ink);font-weight:600}
+.crumbs a.home{flex:none;display:inline-flex;align-items:center;gap:5px}.crumbs a.home svg{width:16px;height:16px}
+.crumbs .sep{flex:none;opacity:.6}
+.crumbs button.cmore{flex:none;min-width:32px;min-height:32px;border-radius:8px;color:var(--mute);font-weight:700}
+.crumbs button.cmore:hover{background:var(--panel)}
+@media(max-width:600px){.crumbs a.home span{display:none}.crumbs a{max-width:42vw}}
+@media(max-width:600px){.rf{width:44px;padding:0;justify-content:center}.rf span{display:none}}
 .chead{display:flex;align-items:center;gap:8px;margin:4px 0 18px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance;flex:1}
 .sub{color:var(--mute);margin:-10px 0 20px}
@@ -299,7 +307,7 @@ html,body{overscroll-behavior-y:contain}
  </aside>
  <div id="scrim"></div>
  <main>
-  <header><button class="ham" data-act="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="crumbs" id="crumbs"></div><button class="rf" data-act="refresh" aria-label="Yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Yenile</button></header>
+  <header><button class="ham" data-act="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="crumbs" id="crumbs"></div><button class="rf" data-act="refresh" aria-label="Yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Yenile</span></button></header>
   <section id="view"></section>
  </main>
 </div>
@@ -464,7 +472,8 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 03:02',t:'İşaretlediğim metni ocr la ayrı bir madde olarak eklesin'},
  {d:'5 Aralık 2026 · 03:04',t:'Fotoğraf yükleme geç oluyor sayfayı yenilediğimde fotoğraf yüklenmedi diyor'},
  {d:'5 Aralık 2026 · 03:15',t:'Kart renkleri için daha çok seçeneğim olsun yazı renk ve boyutlarında kalınlıklarında değişiklik yapabileyim'},
- {d:'5 Aralık 2026 · 11:27',t:'Fotoğraf notu eklediğimde yanına yazı da yazabileyim'}
+ {d:'5 Aralık 2026 · 11:27',t:'Fotoğraf notu eklediğimde yanına yazı da yazabileyim'},
+ {d:'5 Aralık 2026 · 11:29',t:'(Ekran görüntüsü: uzun kategori yolu ve Yenile düğmesi) Burası çok düzensiz görünüyor'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -534,6 +543,13 @@ function itemHTML(i,showCat){const c=cat(i.cat),h=host(i.text),quick=i.cat==='qu
  return `<li class="it${i.done?' done':''}" data-id="${esc(i.id)}" style="--ic:${esc(ic)}"${i.color?' data-c':''}><span class="num"></span><button class="chk" data-act="toggle" aria-label="Tamamlandı"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="tx">${bodyHTML(i,meta)}</div><div class="ia">${showCat?'':`<button data-act="up" aria-label="Yukarı">↑</button><button data-act="down" aria-label="Aşağı">↓</button>`}<button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`}
 const PH={web:'Bağlantı yapıştır veya sayfa adı yaz',kitap:'Okumak istediğin kitap',film:'İzlemek istediğin film',spor:'Sıradaki egzersiz (ör. Squat 3×12)',quick:'Hızlı bir not ekle'};
 
+// Üst yol: tek satır; uzun adlar kısalır, araya çok kategori girerse "…" ile toplanır
+let CRMID=[];
+function crumbsHTML(anc){const home=`<a data-open="" class="home" title="Kategoriler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Kategoriler</span></a>`;
+ const sep='<span class="sep">›</span>',a=x=>`<a data-open="${esc(x.id)}" title="${esc(x.name)}">${esc(x.name)}</a>`;
+ CRMID=[];if(!anc.length)return home;
+ if(anc.length<=2)return home+anc.map(x=>sep+a(x)).join('');
+ CRMID=anc.slice(0,-1);return home+sep+`<button class="cmore" data-act="crumbmore" aria-label="Üst kategoriler">…</button>`+sep+a(anc[anc.length-1])}
 function render(){
  if(ensureSifre())setTimeout(save,0);applyUI();renderTree();
  const v=$('#view'),cr=$('#crumbs');
@@ -544,7 +560,7 @@ function render(){
   v.innerHTML=`<div class="chead"><h1>Kategoriler</h1></div><div class="grid">${S.cats.filter(c=>!c.parent).map(tile).join('')}<button class="tile add" data-act="newcat">+ Yeni kategori</button></div>`;return}
  if(isSecret(cur)){renderVault(v,cr);return}
  const c=cat(cur),p=path(cur),its=items(cur),quick=cur==='quick';
- cr.innerHTML=`<a data-open="">Kategoriler</a>`+p.slice(0,-1).map(x=>` › <a data-open="${esc(x.id)}">${esc(x.name)}</a>`).join('');
+ cr.innerHTML=crumbsHTML(p.slice(0,-1));
  const ks=kids(cur);const ord=quick?[...its].sort((a,b)=>b.ts-a.ts):its;
  v.innerHTML=`<div class="chead"><h1>${esc(c.name)}</h1><button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`+
   (quick?'':(ks.length?`<p class="lbl">Alt kategoriler</p><div class="grid sm">${ks.map(tile).join('')}<button class="tile add" data-act="newsub">+ Alt kategori</button></div>`:`<button class="pill" data-act="newsub">+ Alt kategori</button>`))+
@@ -776,7 +792,7 @@ function touchVault(){clearTimeout(lockT);lockT=setTimeout(()=>{if(VKEY){lockVau
 document.addEventListener('visibilitychange',()=>{clearTimeout(hideT);if(document.hidden&&VKEY)hideT=setTimeout(lockVault,60000)});
 function copyTxt(t,btn,ok){(async()=>{const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent=ok}catch(e){btn.textContent='Kopyalanamadı'}setTimeout(()=>btn.textContent=old,1500)})()}
 function renderVault(v,cr){const c=cat(cur),p=path(cur),ks=kids(cur),its=items(cur);
- cr.innerHTML=`<a data-open="">Kategoriler</a>`+p.slice(0,-1).map(x=>` › <a data-open="${esc(x.id)}">${esc(x.name)}</a>`).join('');
+ cr.innerHTML=crumbsHTML(p.slice(0,-1));
  let html=`<div class="chead"><h1>${esc(c.name)}</h1>${VKEY?'<button class="lockb" data-act="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Kilitle</button>':''}<button class="more" data-act="cmenu" aria-label="Kategori seçenekleri">⋯</button></div>`;
  if(!S.vault){v.innerHTML=html+`<form class="vault" id="vf"><h2>Ana şifre belirle</h2><p>Şifrelerin bu ana şifreyle cihazında kilitlenir; sunucuya yalnızca okunamaz hâli gider. Ana şifreyi unutursan kayıtlı şifreler geri getirilemez, onu güvenli bir yerde aklında tut.</p><input id="v1" type="password" placeholder="Ana şifre (en az 8 karakter)" autocomplete="new-password"><input id="v2" type="password" placeholder="Ana şifre tekrar" autocomplete="new-password"><p id="verr" style="color:var(--acc);min-height:1.2em"></p><button class="pbtn">Ana şifreyi kaydet</button></form>`;
   $('#vf').onsubmit=async e=>{e.preventDefault();const a=$('#v1').value,b=$('#v2').value,er=$('#verr');if(a.length<8){er.textContent='En az 8 karakter olmalı.';return}if(a!==b){er.textContent='İki ana şifre aynı değil.';return}
@@ -900,6 +916,7 @@ document.addEventListener('click',e=>{
  else if(act==='lock'){lockVault();toast('Şifreler kilitlendi')}
  else if(act==='newpw')newPwDlg();
  else if(act==='pvclose')closePhoto();
+ else if(act==='crumbmore'){menu('Üst kategoriler',CRMID.map((x,d)=>({t:x.name,dot:x.color,d,f:()=>open(x.id)})))}
  else if(act==='pvprev'||act==='pvnext'){const P=pvAt;if(!P)return;const n=P.it.img.length;openPhoto(P.it,(P.k+(act==='pvnext'?1:-1)+n)%n)}
  else if(act==='pvedit'){const P=pvAt;if(!P)return;closePhoto();editNotePhoto(P.it,P.k)}
  else if(act==='pvdel'){const P=pvAt;if(!P)return;const x=P.it.img[P.k];P.it.img.splice(P.k,1);P.it.ut=Date.now();closePhoto();save();toast('Fotoğraf silindi');if(sb&&USER&&x)sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
