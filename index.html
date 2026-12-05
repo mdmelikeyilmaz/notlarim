@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Notlarım">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sakin, kişisel, hızlı — bir cep defteri gibi
    IDEA: renkli dosya klasörleri + masaya yapıştırılmış sarı yapışkan not
@@ -24,7 +24,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ff,Figtree),system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -139,7 +139,13 @@ form.addf input{flex:1;min-height:48px;border:1px solid var(--line);border-radiu
 #pv .pvb{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
 #pv .pvb button{min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:600}
 #pv img{display:block;max-width:100%;max-height:calc(100dvh - 110px);margin:0 auto;border-radius:8px}
-:root{--k:1}
+:root{--k:1;--fw:400}
+.tx{font-weight:var(--fw)}.tx .t{overflow-wrap:anywhere}
+.swc{width:38px;height:38px;border-radius:10px;border:2px dashed var(--mute);display:grid;place-items:center;font-weight:800;color:var(--mute);cursor:pointer;position:relative;overflow:hidden}
+.swc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.fmtp{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:var(--card);min-height:56px;display:flex;align-items:center}
+.box .opt{margin:0 0 14px}.box .opt h2{font-size:15px;margin:0 0 6px;color:var(--mute)}
+.box .seg button{min-height:40px;padding:0 12px;font-size:15px}
 .tx,.kv .v{font-size:calc(16px*var(--k))}
 .tile .nm{font-size:calc(18px*var(--k))}
 h1{font-size:calc(clamp(28px,4vw,40px)*var(--k))}
@@ -345,11 +351,21 @@ html,body{overscroll-behavior-y:contain}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
-const COLORS=['#ffd84d','#ffc46b','#ff9f8a','#ff7a7a','#ffb8d9','#c9b6ff','#9fa8ff','#7cc4ff','#6fd6d0','#9be3c0','#c7e37a','#b8c2cc'];
-const UIDEF={card:'3d',notes:'card',tint:'soft',font:'m',theme:'auto'};
+const COLORS=['#ffd84d','#ffe9a3','#ffc46b','#ff9f43','#ff9f8a','#ff7a7a','#e5484d','#ffb8d9','#f472b6','#e9b8ff','#c9b6ff','#8e7cf0','#9fa8ff','#7cc4ff','#3e9bf0','#a5e4ff','#6fd6d0','#2bb3a3','#9be3c0','#4cc38a','#c7e37a','#d9c3a5','#a47148','#b8c2cc','#6b7280','#2f3640','#ffffff'];
+const TCOL=['#1b1c20','#4b5563','#9ca3af','#ffffff','#e5484d','#c2410c','#f59e0b','#ca8a04','#16a34a','#0d9488','#2563eb','#1e3a8a','#7c3aed','#db2777','#7f1d1d'];
+function swHTML(list,sel){const all=sel&&!list.includes(sel)?[...list,sel]:list;return `<div class="sw">${all.map(x=>`<button type="button" data-c="${x}" style="background:${x};${x==='#ffffff'?'box-shadow:inset 0 0 0 1px #ccc':''}" class="${x===sel?'on':''}" aria-label="Renk ${x}"></button>`).join('')}<label class="swc" title="Özel renk">+<input type="color" value="${/^#[0-9a-f]{6}$/i.test(sel||'')?sel:'#ff8800'}"></label></div>`}
+function swBind(root,onPick){const sw=root.querySelector('.sw');const mark=c=>sw.querySelectorAll('button[data-c]').forEach(o=>o.classList.toggle('on',o.dataset.c===c));
+ sw.querySelectorAll('button[data-c]').forEach(s=>s.onclick=()=>{mark(s.dataset.c);onPick(s.dataset.c)});
+ const ci=sw.querySelector('input[type=color]');ci.oninput=()=>{mark('');onPick(ci.value)};ci.onchange=ci.oninput}
+const FSZ={s:.85,m:1,l:1.25,xl:1.55,xxl:1.95},FWT={300:'İnce',400:'Normal',600:'Kalın',800:'Çok kalın'};
+function fmtStyle(f){if(!f)return'';const s=[];if(f.c&&/^#[0-9a-f]{6}$/i.test(f.c))s.push('color:'+f.c);if(f.sz&&FSZ[f.sz])s.push(`font-size:calc(16px*var(--k)*${FSZ[f.sz]})`,'line-height:1.3');
+ if(f.w&&FWT[f.w])s.push('font-weight:'+f.w);if(f.i)s.push('font-style:italic');if(f.u)s.push('text-decoration:underline');if(f.ff&&FFAM[f.ff])s.push('font-family:'+FFAM[f.ff]);return s.join(';')}
+function txtHTML(i){const st=fmtStyle(i.fmt);return i.text?`<span class="t"${st?` style="${st}"`:''}>${linkify(i.text)}</span>`:''}
+const UIDEF={card:'3d',notes:'card',tint:'soft',font:'m',theme:'auto',fw:'400',ff:'figtree'};
+const FFAM={figtree:'Figtree,system-ui,sans-serif',rounded:'Nunito,system-ui,sans-serif',serif:'Lora,Georgia,serif',hand:'Caveat,cursive',system:'system-ui,-apple-system,sans-serif'};
 const FONTK={s:.9,m:1,l:1.15,xl:1.3};
 function ui(){return Object.assign({},UIDEF,S.ui||{})}
-function applyUI(){const u=ui(),r=document.documentElement;r.dataset.card=u.card;r.dataset.notes=u.notes;r.dataset.tint=u.tint;r.style.setProperty('--k',FONTK[u.font]||1);
+function applyUI(){const u=ui(),r=document.documentElement;r.dataset.card=u.card;r.dataset.notes=u.notes;r.dataset.tint=u.tint;r.style.setProperty('--k',FONTK[u.font]||1);r.style.setProperty('--fw',u.fw||400);r.style.setProperty('--ff',FFAM[u.ff]||FFAM.figtree);
  if(u.theme==='auto'){if(r.dataset.myTheme){delete r.dataset.theme;delete r.dataset.myTheme}}else{r.dataset.theme=u.theme;r.dataset.myTheme=1}}
 const KEY='notlarim.v1';
 const seed=()=>({at:0,cats:[
@@ -438,14 +454,15 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 02:55',t:'Eklediğim fotoğrafları düzenleyebileyim'},
  {d:'5 Aralık 2026 · 03:01',t:'Kırpmayı serbest yapabileyim, üzerine yıldız ünlem gibi çıkartmalar ekleyebileyim, kalemle düzenleme marker la işaretleme yapabileyim'},
  {d:'5 Aralık 2026 · 03:02',t:'İşaretlediğim metni ocr la ayrı bir madde olarak eklesin'},
- {d:'5 Aralık 2026 · 03:04',t:'Fotoğraf yükleme geç oluyor sayfayı yenilediğimde fotoğraf yüklenmedi diyor'}
+ {d:'5 Aralık 2026 · 03:04',t:'Fotoğraf yükleme geç oluyor sayfayı yenilediğimde fotoğraf yüklenmedi diyor'},
+ {d:'5 Aralık 2026 · 03:15',t:'Kart renkleri için daha çok seçeneğim olsun yazı renk ve boyutlarında kalınlıklarında değişiklik yapabileyim'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
 <h2>Hızlı eklenenler</h2><p>Hızlı yazdığın her not burada ayrı bir kart olarak, tarihiyle durur. ➜ ile notu Kitaplar, Filmler gibi bir kategoriye taşıyabilirsin.</p>
 <h2>Kategoriler ve alt kategoriler</h2><p>Kategoriler kutucuk olarak görünür. Bir kategoriye girip <b>+ Alt kategori</b> ile içine yenisini açabilirsin (ör. Spor › Bacak günü). Sağ üstteki ⋯ menüsünden ad ve renk değiştirir, tamamlananları temizler ya da kategoriyi silersin.</p>
 <h2>Maddeler</h2><ul><li>Üstteki kutuya yazıp <b>Ekle</b>'ye bas.</li><li>Web adresi yazarsan tıklanabilir bağlantı olur.</li><li>Yuvarlak kutuya basınca madde tamamlandı olarak çizilir (okundu, izlendi).</li><li>↑ ↓ ile sırayı değiştir; egzersiz sırası için kullanışlı.</li><li>⋯ menüsünden düzenle, taşı ya da sil. Silince birkaç saniye <b>Geri al</b> görünür.</li></ul>
-<h2>Görünüm</h2><p>Kenar çubuğundaki <b>Görünüm</b> sayfasından 3 boyutlu, gölgeli ya da düz kart stilini; notların kart mı liste mi görüneceğini; kart rengini, yazı boyutunu ve açık/koyu temayı seçebilirsin. Seçimlerin telefon ve bilgisayarda aynı olur. Tek bir notun rengini ⋯ › <b>Kart rengi</b>'nden değiştirirsin.</p>
+<h2>Görünüm</h2><p>Kenar çubuğundaki <b>Görünüm</b> sayfasından 3 boyutlu, gölgeli ya da düz kart stilini; notların kart mı liste mi görüneceğini; kart rengini, yazı boyutunu ve açık/koyu temayı seçebilirsin. Seçimlerin telefon ve bilgisayarda aynı olur. Tek bir notun rengini ⋯ › <b>Kart rengi</b>'nden değiştirirsin; 27 hazır renk var, <b>+</b> ile istediğin herhangi bir rengi de seçebilirsin. Notun yazısını ⋯ › <b>Yazı biçimi</b>'nden değiştirirsin: yazı rengi, boyutu (küçükten başlığa), kalınlığı, yazı tipi, eğik ve altı çizili. Görünüm sayfasından tüm notların yazı kalınlığını ve yazı tipini de seçebilirsin.</p>
 <h2>Güncelleme geçmişi</h2><p>Her notun altında eklendiği ya da en son güncellendiği tarih yazar. Bir notu düzenlediğinde eski hâli tarihiyle saklanır; ⋯ › <b>Geçmiş</b>'ten önceki sürümleri görüp istersen birine geri dönebilirsin.</p>
 <h2>Fotoğraflar</h2><p>Not eklerken kutunun yanındaki fotoğraf makinesi düğmesine bas; yazdığın metinle birlikte fotoğraflı bir not oluşur (metin boşsa yalnızca fotoğraf). Hızlı not kutusunda da aynı düğme var. Var olan bir nota ⋯ › <b>Fotoğraf ekle</b> ile eklersin; fotoğrafa dokununca büyür, oradan silebilirsin. Fotoğraflar küçültülüp senin hesabına özel bir depoya yüklenir; yalnızca GitHub sürümünde, giriş yapmışken çalışır.</p>
 <p><b>Bir kerelik kurulum:</b> Supabase'de Halka projesinde <b>SQL Editor</b>'ü aç, aşağıdaki kodu yapıştırıp <b>Run</b>'a bas. Bu, fotoğraflar için yalnızca senin erişebildiğin bir depo açar.</p>
@@ -478,8 +495,10 @@ function renderPage(v,cr){cr.innerHTML='';
    G('notes','Notların görünümü',[['card','Kart'],['list','Liste']])+
    G('tint','Kart rengi',[['soft','Kategori rengi (açık)'],['strong','Kategori rengi (canlı)'],['white','Beyaz']])+
    G('font','Yazı boyutu',[['s','Küçük'],['m','Normal'],['l','Büyük'],['xl','Çok büyük']])+
+   G('fw','Yazı kalınlığı',[['300','İnce'],['400','Normal'],['600','Kalın']])+
+   G('ff','Yazı tipi',[['figtree','Modern'],['rounded','Yuvarlak'],['serif','Kitap'],['hand','El yazısı'],['system','Telefonun yazı tipi']])+
    G('theme','Tema',[['auto','Telefona göre'],['light','Açık'],['dark','Koyu']])+
-   `<p class="sub" style="margin:0">Kategorilerin rengini kategori sayfasındaki ⋯ › Adını / rengini değiştir'den, tek bir notun rengini notun ⋯ › Kart rengi'nden seçebilirsin.</p>`;
+   `<p class="sub" style="margin:0">Tek bir notun yazı rengini, boyutunu, kalınlığını ve yazı tipini notun ⋯ › Yazı biçimi'nden ayrıca değiştirebilirsin. Kategorilerin rengini kategori sayfasındaki ⋯ › Adını / rengini değiştir'den, tek bir notun rengini notun ⋯ › Kart rengi'nden seçebilirsin.</p>`;
   v.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.ui=Object.assign(ui(),{[b.dataset.k]:b.dataset.v});save()});return}
  if(cur==='p:backup'){v.innerHTML=`<div class="chead"><h1>Yedek</h1></div><div class="doc"><h2>Yedeği kopyala</h2><p>Bütün kategoriler ve notlar tek bir metin olarak kopyalanır. Başka bir sürüme ya da cihaza taşımak için kullan.</p><button class="pbtn" id="bkc">Yedeği kopyala</button>
   <h2>Yedekten geri yükle</h2><p>Kopyaladığın yedeği buraya yapıştır. Buradaki notların yerini alır; istersen hemen Geri al diyebilirsin.</p><textarea id="bki" style="width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:var(--bg)" placeholder="Yedeği buraya yapıştır"></textarea><div style="height:10px"></div><button class="pbtn" id="bkr">Geri yükle</button></div>`;
@@ -497,9 +516,9 @@ function stamp(i){if(UPLOADING.has(i.id))return'fotoğraf yükleniyor…';return
 function itemHTML(i,showCat){const c=cat(i.cat),h=host(i.text),quick=i.cat==='quick';
  if(isSecret(i.cat))return `<li class="it" data-id="${esc(i.id)}"><span class="num"></span><div class="tx">${i.sec?esc(i.text):'Şifrelenecek kayıt'}<small>${esc([showCat&&c?c.name:'','şifre kaydı · kilitli'].filter(Boolean).join(' · '))}</small></div><div class="ia"><button data-open="${esc(i.cat)}" aria-label="Aç">›</button></div></li>`;
  const meta=[showCat&&c?c.name:'',h,stamp(i)].filter(Boolean).join(' · ');
- if(quick&&!showCat)return `<li class="qcard" data-id="${esc(i.id)}"><div class="tx">${linkify(i.text)}${phHTML(i)}<small>${esc(meta)}</small></div><div class="ia"><button data-act="move" title="Kategoriye taşı" aria-label="Taşı">➜</button><button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`;
+ if(quick&&!showCat)return `<li class="qcard" data-id="${esc(i.id)}"><div class="tx">${txtHTML(i)}${phHTML(i)}<small>${esc(meta)}</small></div><div class="ia"><button data-act="move" title="Kategoriye taşı" aria-label="Taşı">➜</button><button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`;
  const ic=i.color||(c&&c.color)||'#b8c2cc';
- return `<li class="it${i.done?' done':''}" data-id="${esc(i.id)}" style="--ic:${esc(ic)}"${i.color?' data-c':''}><span class="num"></span><button class="chk" data-act="toggle" aria-label="Tamamlandı"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="tx">${linkify(i.text)}${phHTML(i)}${meta?`<small>${esc(meta)}</small>`:''}</div><div class="ia">${showCat?'':`<button data-act="up" aria-label="Yukarı">↑</button><button data-act="down" aria-label="Aşağı">↓</button>`}<button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`}
+ return `<li class="it${i.done?' done':''}" data-id="${esc(i.id)}" style="--ic:${esc(ic)}"${i.color?' data-c':''}><span class="num"></span><button class="chk" data-act="toggle" aria-label="Tamamlandı"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button><div class="tx">${txtHTML(i)}${phHTML(i)}${meta?`<small>${esc(meta)}</small>`:''}</div><div class="ia">${showCat?'':`<button data-act="up" aria-label="Yukarı">↑</button><button data-act="down" aria-label="Aşağı">↓</button>`}<button data-act="imenu" aria-label="Seçenekler">⋯</button></div></li>`}
 const PH={web:'Bağlantı yapıştır veya sayfa adı yaz',kitap:'Okumak istediğin kitap',film:'İzlemek istediğin film',spor:'Sıradaki egzersiz (ör. Squat 3×12)',quick:'Hızlı bir not ekle'};
 
 function render(){
@@ -802,12 +821,12 @@ async function coverFrom(f){let src=null;try{src=await createImageBitmap(f)}catc
  const W=src.width,H=src.height,k=Math.min(1,520/Math.max(W,H)),w=Math.round(W*k),hh=Math.round(H*k);const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(src,0,0,w,hh);return c.toDataURL('image/jpeg',0.78)}
 function catDlg(title,c,onOk){let col=c?c.color:COLORS[(S.cats.length)%COLORS.length],img=c&&okImg(c.img)?c.img:'',show=c&&c.show||'both';
  const modes=[['both','Fotoğraf ve ad'],['photo','Yalnızca fotoğraf']];
- dlg(`<h2>${esc(title)}</h2><form id="cf"><input id="cn" placeholder="Kategori adı" value="${c?esc(c.name):''}" autocomplete="off"><div class="sw">${COLORS.map(x=>`<button type="button" data-c="${x}" style="background:${x}" class="${x===col?'on':''}" aria-label="Renk"></button>`).join('')}</div>
+ dlg(`<h2>${esc(title)}</h2><form id="cf"><input id="cn" placeholder="Kategori adı" value="${c?esc(c.name):''}" autocomplete="off">${swHTML(COLORS,col)}
  <div class="cov"><span class="th" id="cth"></span><div class="cbtns"><label class="cbtn">Kapak fotoğrafı seç<input type="file" accept="image/*" id="cfile"></label><button type="button" class="cbtn" id="cedit">Düzenle</button><button type="button" class="cbtn" id="cdel">Kaldır</button></div></div>
  <div class="seg" id="cmode" style="margin-top:8px">${modes.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>
  <div class="btns"><button type="button" class="gbtn" data-act="cancel">Vazgeç</button><button class="pbtn">Kaydet</button></div></form>`,b=>{
   const upd=()=>{b.querySelector('#cth').style.backgroundImage=imCss(img);b.querySelector('#cdel').hidden=!img;b.querySelector('#cedit').hidden=!img;b.querySelector('#cmode').hidden=!img;b.querySelectorAll('#cmode button').forEach(x=>x.classList.toggle('on',x.dataset.v===show))};upd();
-  b.querySelectorAll('.sw button').forEach(s=>s.onclick=()=>{col=s.dataset.c;b.querySelectorAll('.sw button').forEach(o=>o.classList.toggle('on',o===s))});
+  swBind(b,c=>{col=c});
   const editCover=async s=>{const out=await editImage(s,{aspect:'43',max:520});if(out){img=out.canvas.toDataURL('image/jpeg',0.8);upd()}};
   b.querySelector('#cfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await editCover(f)};
   b.querySelector('#cedit').onclick=()=>{if(img)editCover(img)};
@@ -819,8 +838,24 @@ function menu(title,opts){dlg(`<h2>${esc(title)}</h2><div class="menu">${opts.ma
 function flatCats(parent,d){return S.cats.filter(c=>c.parent===parent).flatMap(c=>[{c,d},...flatCats(c.id,d+1)])}
 function moveDlg(it){const sec=isSecret(it.cat);menu('Nereye taşınsın?',flatCats(null,0).filter(x=>x.c.id!==it.cat&&isSecret(x.c.id)===sec).map(x=>({t:x.c.name,dot:x.c.color,d:x.d,f:()=>{it.cat=x.c.id;it.ts=it.ts||Date.now();save();toast(`“${x.c.name}” kategorisine taşındı`)}})))}
 function setText(it,t){if(t===it.text)return;(it.hist=it.hist||[]).push({at:it.ut||it.ts||Date.now(),text:it.text});it.text=t;it.ut=Date.now();save()}
-function colorDlg(it){dlg(`<h2>Kart rengi</h2><div class="sw">${COLORS.map(x=>`<button type="button" data-c="${x}" style="background:${x}" class="${x===it.color?'on':''}" aria-label="Renk"></button>`).join('')}</div><div class="btns"><button class="gbtn" id="cc0">Kategorinin rengi</button><button class="gbtn" data-act="cancel">Kapat</button></div>`,
- b=>{b.querySelectorAll('.sw button').forEach(s=>s.onclick=()=>{it.color=s.dataset.c;closeDlg();save()});b.querySelector('#cc0').onclick=()=>{delete it.color;closeDlg();save()}})}
+function colorDlg(it){dlg(`<h2>Kart rengi</h2>${swHTML(COLORS,it.color)}<p class="sub" style="margin:8px 0 0">+ ile istediğin herhangi bir rengi seçebilirsin.</p><div class="btns"><button class="gbtn" id="cc0">Kategorinin rengi</button><button class="pbtn" data-act="cancel">Tamam</button></div>`,
+ b=>{swBind(b,c=>{it.color=c;save()});b.querySelector('#cc0').onclick=()=>{delete it.color;closeDlg();save()}})}
+function fmtDlg(it){const f=Object.assign({},it.fmt||{});const seg=(k,opts)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
+ dlg(`<h2>Yazı biçimi</h2><div class="fmtp" id="fpv"></div>
+ <div class="opt"><h2>Renk</h2>${swHTML(TCOL,f.c)}</div>
+ <div class="opt"><h2>Boyut</h2>${seg('sz',[['s','Küçük'],['m','Normal'],['l','Büyük'],['xl','Çok büyük'],['xxl','Başlık']])}</div>
+ <div class="opt"><h2>Kalınlık</h2>${seg('w',Object.entries(FWT))}</div>
+ <div class="opt"><h2>Yazı tipi</h2>${seg('ff',[['','Uygulamanınki'],['figtree','Modern'],['rounded','Yuvarlak'],['serif','Kitap'],['hand','El yazısı']])}</div>
+ <div class="opt"><h2>Stil</h2><div class="seg"><button type="button" id="fi"><i>Eğik</i></button><button type="button" id="fu"><u>Altı çizili</u></button></div></div>
+ <div class="btns"><button type="button" class="gbtn" id="f0">Varsayılana dön</button><button class="pbtn" id="fok">Kaydet</button></div>`,b=>{
+  const upd=()=>{const pv=b.querySelector('#fpv');pv.innerHTML=`<span style="${fmtStyle(f)}">${esc(it.text||'Örnek yazı')}</span>`;
+   b.querySelectorAll('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',String(f[s.dataset.k]||(s.dataset.k==='sz'?'m':s.dataset.k==='w'?'400':''))===x.dataset.v)));
+   b.querySelector('#fi').classList.toggle('on',!!f.i);b.querySelector('#fu').classList.toggle('on',!!f.u)};
+  swBind(b,c=>{f.c=c;upd()});
+  b.querySelectorAll('.seg[data-k] button').forEach(x=>x.onclick=()=>{const k=x.parentNode.dataset.k;f[k]=x.dataset.v;if(!f[k]||(k==='sz'&&f[k]==='m')||(k==='w'&&f[k]==='400'))delete f[k];upd()});
+  b.querySelector('#fi').onclick=()=>{f.i=!f.i||undefined;if(!f.i)delete f.i;upd()};b.querySelector('#fu').onclick=()=>{f.u=!f.u||undefined;if(!f.u)delete f.u;upd()};
+  b.querySelector('#f0').onclick=()=>{for(const k in f)delete f[k];upd()};
+  b.querySelector('#fok').onclick=()=>{if(Object.keys(f).length)it.fmt=f;else delete it.fmt;closeDlg();save()};upd()})}
 function histDlg(it){const H=[...(it.hist||[])].reverse();
  dlg(`<h2>Geçmiş</h2><ul class="hist"><li><small class="now">Şu anki · ${esc(stamp(it))}</small>${linkify(it.text)}</li>${H.map((x,k)=>`<li><small>${esc(when(x.at))}</small>${linkify(x.text)}<div class="pwrow"><button class="cbtn" data-r="${H.length-1-k}">Bu sürüme dön</button></div></li>`).join('')}</ul><div class="btns"><button class="gbtn" data-act="cancel">Kapat</button></div>`,
  b=>b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{const old=it.hist[+x.dataset.r];closeDlg();setText(it,old.text);toast('Önceki sürüm geri getirildi')}))}
@@ -865,7 +900,7 @@ document.addEventListener('click',e=>{
  else if(act==='ucopy'){const P=PLAIN[it.id];if(P&&P.u){touchVault();copyTxt(P.u,a,'Kopyalandı')}}
  else if(act==='imenu'){const opts=[{t:'Düzenle',f:()=>editDlg(it)},{t:'Başka kategoriye taşı',f:()=>moveDlg(it)}];
   if(it.hist&&it.hist.length)opts.splice(1,0,{t:`Geçmiş (${it.hist.length} önceki sürüm)`,f:()=>histDlg(it)});
-  opts.splice(1,0,{t:'Fotoğraf ekle',f:()=>{phTarget=it;$('#gph').click()}},{t:'Kart rengi',f:()=>colorDlg(it)});
+  opts.splice(1,0,{t:'Fotoğraf ekle',f:()=>{phTarget=it;$('#gph').click()}},{t:'Kart rengi',f:()=>colorDlg(it)},{t:'Yazı biçimi (renk, boyut, kalınlık)',f:()=>fmtDlg(it)});
   if(it.cat!=='quick')opts.push({t:'Yukarı al',f:()=>shift(it,-1)},{t:'Aşağı al',f:()=>shift(it,1)});
   opts.push({t:'Sil',red:1,f:()=>delItem(it)});menu('Not',opts)}
 });
