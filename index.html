@@ -196,6 +196,14 @@ body.idragging{cursor:grabbing}
 #ed .chip{min-height:40px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14px}
 #ed .chip.on{background:#ffd84d;color:#2b2405}
 #ed input[type=range]{flex:1;min-width:140px;accent-color:#ffd84d;height:32px}
+#ed .pane{display:none;flex-direction:column;gap:14px}#ed .pane.on{display:flex}
+#ed .etabs{padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,.12)}
+#ed .etabs .chip{min-height:44px;padding:0 16px}
+#ed .sw2{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+#ed .sw2.on{border-color:#fff}
+#ed .stk{font-size:24px;min-width:46px;min-height:46px;border-radius:12px;background:rgba(255,255,255,.08);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#ed .stk.on{background:rgba(255,216,77,.35);box-shadow:0 0 0 2px #ffd84d}
+#ed .ehint{margin:0;font-size:13px;color:#a9aab0;min-height:1.2em}
 #ed .val{width:38px;text-align:right;font-size:13px;color:#a9aab0;flex:none}
 /* kapak fotoğraflı kategori */
 :root .tile.photo{background-image:var(--im)!important;background-size:cover!important;background-position:center!important;background-color:var(--c)!important;color:#fff;overflow:visible}
@@ -300,15 +308,31 @@ html,body{overscroll-behavior-y:contain}
 <div class="ov" id="ed" role="dialog" aria-label="Fotoğrafı düzenle"><div class="eb"><button id="ecancel">Vazgeç</button><b>Fotoğrafı düzenle</b><button class="save" id="esave">Kaydet</button></div>
  <div class="stage"><canvas id="ec"></canvas></div>
  <div class="tools">
-  <div class="row"><span>Döndür</span><button class="chip" data-rot="-90">↺ Sola</button><button class="chip" data-rot="90">↻ Sağa</button><button class="chip" id="eflip">Aynala</button><button class="chip" id="ereset">Sıfırla</button></div>
-  <div class="row" id="easp"><span>Kırp</span></div>
-  <div class="row"><span>Yakınlaştır</span><input type="range" id="ez" min="1" max="4" step="0.01" value="1"></div>
-  <div class="row" id="efil"><span>Filtre</span></div>
-  <div class="row"><span>Parlaklık</span><input type="range" data-adj="b" min="-50" max="50" value="0"><em class="val"></em></div>
-  <div class="row"><span>Kontrast</span><input type="range" data-adj="c" min="-50" max="50" value="0"><em class="val"></em></div>
-  <div class="row"><span>Doygunluk</span><input type="range" data-adj="s" min="-100" max="100" value="0"><em class="val"></em></div>
-  <div class="row"><span>Sıcaklık</span><input type="range" data-adj="w" min="-50" max="50" value="0"><em class="val"></em></div>
-  <p style="margin:0;font-size:13px;color:#a9aab0">Fotoğrafı parmağınla sürükleyerek kadrajı kaydır.</p>
+  <div class="row etabs"><button class="chip" data-tool="crop">Kırp</button><button class="chip" data-tool="adj">Ayarla</button><button class="chip" data-tool="pen">Kalem</button><button class="chip" data-tool="mk">Marker</button><button class="chip" data-tool="st">Çıkartma</button></div>
+  <div class="pane" data-p="crop">
+   <div class="row"><span>Döndür</span><button class="chip" data-rot="-90">↺ Sola</button><button class="chip" data-rot="90">↻ Sağa</button><button class="chip" id="eflip">Aynala</button><button class="chip" id="ereset">Sıfırla</button></div>
+   <div class="row" id="easp"><span>Oran</span></div>
+   <div class="row" id="ezr"><span>Yakınlaştır</span><input type="range" id="ez" min="1" max="4" step="0.01" value="1"></div>
+  </div>
+  <div class="pane" data-p="adj">
+   <div class="row" id="efil"><span>Filtre</span></div>
+   <div class="row"><span>Parlaklık</span><input type="range" data-adj="b" min="-50" max="50" value="0"><em class="val"></em></div>
+   <div class="row"><span>Kontrast</span><input type="range" data-adj="c" min="-50" max="50" value="0"><em class="val"></em></div>
+   <div class="row"><span>Doygunluk</span><input type="range" data-adj="s" min="-100" max="100" value="0"><em class="val"></em></div>
+   <div class="row"><span>Sıcaklık</span><input type="range" data-adj="w" min="-50" max="50" value="0"><em class="val"></em></div>
+  </div>
+  <div class="pane" data-p="draw">
+   <div class="row" id="ecol"><span>Renk</span></div>
+   <div class="row"><span>Kalınlık</span><input type="range" id="ewid" min="2" max="40" value="5"><em class="val" id="ewidv"></em></div>
+   <div class="row"><span></span><button class="chip" data-act2="undo">Geri al</button><button class="chip" data-act2="clear">Çizimleri temizle</button></div>
+   <div class="row" id="eocr"><span>Yazı oku</span><button class="chip on" data-act2="ocr">İşaretli yazıyı madde olarak ekle</button><button class="chip" data-act2="ocrall">Tüm yazıyı oku</button></div>
+  </div>
+  <div class="pane" data-p="st">
+   <div class="row" id="estk"><span>Çıkartma</span></div>
+   <div class="row"><span>Boyut</span><input type="range" id="essz" min="4" max="45" value="14"></div>
+   <div class="row"><span></span><button class="chip" data-act2="stdel">Seçiliyi sil</button><button class="chip" data-act2="undo">Geri al</button></div>
+  </div>
+  <p class="ehint" id="ehint"></p>
  </div></div>
 <div class="ov" id="dlg"><div class="box" id="box"></div></div>
 <div class="gest" id="ptr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></div>
@@ -411,7 +435,10 @@ const PROMPTS=[
  {d:'3 Aralık 2026 · 23:02',t:'Kategorilerden birini diğerine sürükleyip bırakabileyim'},
  {d:'5 Aralık 2026 · 02:32',t:'Uygulama kategori ya da alt kategori isimlerini fotoğraf olarak değiştirebileyim.'},
  {d:'5 Aralık 2026 · 02:32',t:'Hem fotoğraf hem yazı da yapabilirim.'},
- {d:'5 Aralık 2026 · 02:55',t:'Eklediğim fotoğrafları düzenleyebileyim'}
+ {d:'5 Aralık 2026 · 02:55',t:'Eklediğim fotoğrafları düzenleyebileyim'},
+ {d:'5 Aralık 2026 · 03:01',t:'Kırpmayı serbest yapabileyim, üzerine yıldız ünlem gibi çıkartmalar ekleyebileyim, kalemle düzenleme marker la işaretleme yapabileyim'},
+ {d:'5 Aralık 2026 · 03:02',t:'İşaretlediğim metni ocr la ayrı bir madde olarak eklesin'},
+ {d:'5 Aralık 2026 · 03:04',t:'Fotoğraf yükleme geç oluyor sayfayı yenilediğimde fotoğraf yüklenmedi diyor'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -429,7 +456,9 @@ create policy "notlarim foto sil" on storage.objects for delete to authenticated
 <h2>Şifreler</h2><p><b>Şifreler</b> kategorisi bir ana şifreyle kilitlenir. Şifreler cihazında şifrelenir; eşitleme sunucusuna yalnızca okunamaz hâli gider. İlk girişte ana şifreni belirle; unutursan kayıtlı şifreler geri getirilemez. Kilidi açınca güncel şifre ve kullanıcı adı görünür, <b>Göster</b> ve <b>Kopyala</b> ile kullanırsın. ⋯ › <b>Şifreyi güncelle</b> dediğinde eskisi tarihiyle <b>Önceki şifreler</b>'e geçer. Şifreler 5 dakika işlem yapılmazsa ya da uygulamadan 1 dakika çıkınca kendiliğinden kilitlenir. İçine alt kategoriler (ör. Banka, Sosyal medya) açabilirsin; onlar da kilitlidir.</p>
 <h2>Maddeleri sürükleyip taşımak</h2><p>Telefonda bir maddeye yarım saniye basılı tut, madde parmağının ucuna gelince sürükle. Bir alt kategori kutucuğunun, kenar çubuğundaki bir kategorinin ya da üstteki yoldaki (ör. Kategoriler › Spor) bir kategorinin üzerine bırakırsan oraya taşınır. Başka bir maddenin üstüne bırakırsan sırası değişir. Bilgisayarda fareyle tutup sürüklemen yeter. Yanlış taşıdıysan çıkan <b>Geri al</b>'a bas. Şifre kayıtları yalnızca Şifreler içinde taşınır.</p>
 <h2>Kategoriye kapak fotoğrafı</h2><p>Kategori ya da alt kategori eklerken veya kategori sayfasındaki ⋯ › <b>Adını / rengini / fotoğrafını değiştir</b>'den <b>Kapak fotoğrafı seç</b>'e bas. Kutucukta adın yerine fotoğraf görünür. <b>Fotoğraf ve ad</b> seçersen ad fotoğrafın altında yazar, <b>Yalnızca fotoğraf</b> seçersen sadece fotoğraf kalır. Kenar çubuğunda küçük fotoğrafla birlikte ad yine görünür.</p>
-<h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Düzenleyicide fotoğrafı döndürebilir, aynalayabilir, kare ya da 4:3 gibi bir orana kırpabilir, yakınlaştırıp parmağınla kaydırarak kadrajı ayarlayabilirsin. Parlaklık, kontrast, doygunluk ve sıcaklığı kaydırıcılarla değiştirir ya da Canlı, Siyah-beyaz, Sıcak, Soğuk, Soluk filtrelerinden birini seçersin. <b>Sıfırla</b> her şeyi geri alır; <b>Kaydet</b> deyince yeni hâli kaydedilir.</p>
+<h2>Fotoğrafları düzenlemek</h2><p>Bir nottaki fotoğrafa dokun, açılan ekranda <b>Düzenle</b>'ye bas. Kapak fotoğrafı seçtiğinde düzenleyici kendiliğinden açılır; sonradan kategori ⋯ › <b>Kapak fotoğrafını düzenle</b>'den de açabilirsin. Düzenleyicinin üstündeki sekmeler: <b>Kırp</b> (döndür, aynala; <b>Serbest</b> seçince çerçevenin köşelerini ve kenarlarını istediğin gibi sürüklersin; kare, 4:3 gibi oranlarda yakınlaştırıp parmağınla kaydırırsın), <b>Ayarla</b>, <b>Kalem</b> (renk ve kalınlık seçip çiz), <b>Marker</b> (yarı saydam fosforlu kalemle boya) ve <b>Çıkartma</b> (yıldız, ünlem, kalp, ok gibi; seçip fotoğrafa dokun, sürükleyerek taşı, boyutunu değiştir). Çizimlerde <b>Geri al</b> son adımı siler.</p>
+<p><b>İşaretli yazıyı madde yapmak:</b> Not fotoğrafında Marker ile bir ya da birkaç yazının üstünü boya, sonra <b>İşaretli yazıyı madde olarak ekle</b>'ye bas. Boyadığın her yazı okunur ve aynı kategoriye, fotoğraflı notun hemen altına ayrı bir madde olarak eklenir. <b>Tüm yazıyı oku</b> fotoğraftaki bütün yazıyı tek bir madde yapar. Türkçe ve İngilizce okur; ilk kullanımda okuma dosyaları indirildiği için birkaç saniye sürebilir. Okunan yazıyı kontrol et; el yazısında ve bulanık fotoğraflarda hata yapabilir.</p>
+<p><b>Ayarla</b> sekmesinde parlaklık, kontrast, doygunluk ve sıcaklığı kaydırıcılarla değiştirir ya da Canlı, Siyah-beyaz, Sıcak, Soğuk, Soluk filtrelerinden birini seçersin. <b>Sıfırla</b> her şeyi geri alır; <b>Kaydet</b> deyince yeni hâli kaydedilir.</p>
 <h2>Kategorileri sürükleyip taşımak</h2><p>Bir kategori kutucuğuna basılı tut (bilgisayarda fareyle tut) ve başka bir kategorinin kutucuğuna ya da kenar çubuğundaki adına bırak; o kategorinin alt kategorisi olur, içindeki notlar ve alt kategorileriyle birlikte. Bir alt kategoriyi yeniden ana kategori yapmak için üstteki yolda ya da kenar çubuğunda <b>Kategoriler</b>'in üstüne bırak. Hızlı eklenenler ve Şifreler taşınmaz.</p>
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
@@ -463,8 +492,8 @@ function renderPage(v,cr){cr.innerHTML='';
  if(cur==='p:code'){v.innerHTML=`<div class="chead"><h1>Kaynak kodu</h1><button class="cbtn" id="cpsrc">Kopyala</button></div><p class="sub">Uygulamanın tek dosyalık HTML kodu.</p><pre class="src" id="src">Yükleniyor…</pre>`;
   loadSrc().then(t=>{const p=$('#src');if(p)p.textContent=t});$('#cpsrc').onclick=async e=>copy(await loadSrc(),e.currentTarget)}}
 function tile(c){const n=countDeep(c.id),k=kids(c.id).length,ph=okImg(c.img);return `<button class="tile${ph?' photo':''}${ph&&c.show==='photo'?' only':''}" style="--c:${esc(c.color)}${ph?`;--im:${imCss(c.img)}`:''}" data-open="${esc(c.id)}" aria-label="${esc(c.name)}"><span class="cnt">${isSecret(c.id)?`${n} kayıt · ${VKEY?'açık':'kilitli'}`:`${n} not`}</span><span><span class="nm">${esc(c.name)}</span>${k?`<span class="sb"><br>${k} alt kategori</span>`:''}</span></button>`}
-function phHTML(i){const L=i.img||[];if(!L.length)return'';return `<div class="ph">${L.map((x,k)=>`<button class="phb" data-act="photo" data-k="${k}" aria-label="Fotoğrafı aç">${IMGURL[x.p]?`<img src="${esc(IMGURL[x.p])}" alt="" loading="lazy">`:''}</button>`).join('')}</div>`}
-function stamp(i){return i.ut?'güncellendi '+when(i.ut):i.ts?'eklendi '+when(i.ts):''}
+function phHTML(i){const L=i.img||[];if(!L.length)return'';if(L.some(x=>!IMGURL[x.p])&&!urlBusy)setTimeout(ensureUrls,0);return `<div class="ph">${L.map((x,k)=>`<button class="phb" data-act="photo" data-k="${k}" aria-label="Fotoğrafı aç">${IMGURL[x.p]?`<img src="${esc(IMGURL[x.p])}" alt="" loading="lazy">`:''}</button>`).join('')}</div>`}
+function stamp(i){if(UPLOADING.has(i.id))return'fotoğraf yükleniyor…';return i.ut?'güncellendi '+when(i.ut):i.ts?'eklendi '+when(i.ts):''}
 function itemHTML(i,showCat){const c=cat(i.cat),h=host(i.text),quick=i.cat==='quick';
  if(isSecret(i.cat))return `<li class="it" data-id="${esc(i.id)}"><span class="num"></span><div class="tx">${i.sec?esc(i.text):'Şifrelenecek kayıt'}<small>${esc([showCat&&c?c.name:'','şifre kaydı · kilitli'].filter(Boolean).join(' · '))}</small></div><div class="ia"><button data-open="${esc(i.cat)}" aria-label="Aç">›</button></div></li>`;
  const meta=[showCat&&c?c.name:'',h,stamp(i)].filter(Boolean).join(' · ');
@@ -491,7 +520,7 @@ function render(){
   (ord.length?`<ul class="list${p[0].id==='spor'?' ord':''}">${ord.map(i=>itemHTML(i,false)).join('')}</ul>`:`<div class="empty">${quick?'Hızlı not kutusuna yazdıkların burada ayrı ayrı durur.':'Henüz madde yok. Yukarıdan ekleyebilirsin.'}</div>`);
  $('#addf').onsubmit=e=>{e.preventDefault();const t=$('#addi').value.trim();if(!t)return;S.items.push({id:uid(),cat:cur,text:t,done:false,ts:Date.now()});save();$('#addi').focus()};
  $('#addph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const c0=cur,t=$('#addi').value.trim();
-  const img=await uploadPhotos(fs);if(!img.length)return;S.items.push({id:uid(),cat:c0,text:t,done:false,ts:Date.now(),img});save();toast(img.length>1?`${img.length} fotoğraf eklendi`:'Fotoğraf eklendi')};
+  $('#addi').value='';await attachPhotos(fs,{cat:c0,text:t})};
  ensureUrls();
 }
 
@@ -525,80 +554,175 @@ $('#qt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefa
 const IMGURL={},IMGTRIED=new Set();let urlBusy=false,phTarget=null,pvAt=null;
 function loadImg(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)})}
 async function compress(f){let src=null;try{src=await createImageBitmap(f)}catch(e){src=await loadImg(f)}
- const W=src.width,H=src.height,k=Math.min(1,1600/Math.max(W,H)),w=Math.round(W*k),hh=Math.round(H*k);
+ const W=src.width,H=src.height,k=Math.min(1,1400/Math.max(W,H)),w=Math.round(W*k),hh=Math.round(H*k);
  const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(src,0,0,w,hh);
- return {blob:await new Promise(r=>c.toBlob(r,'image/jpeg',0.82)),w,h:hh}}
-async function uploadPhotos(files){
- if(!GH){toast('Fotoğraf ekleme GitHub sürümünde (mdmelikeyilmaz.github.io/notlarim) çalışır');return[]}
- if(!sb||!USER){toast('Fotoğraf eklemek için giriş yapmalısın');showAuth(true);return[]}
- const out=[];toast(files.length>1?`${files.length} fotoğraf yükleniyor…`:'Fotoğraf yükleniyor…');
- for(const f of files){try{const {blob,w,h:hh}=await compress(f);const path=USER.id+'/'+uid()+'.jpg';
-  const r=await sb.storage.from('notlarim').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-  if(r.error){toast(/bucket not found|not found/i.test(r.error.message)?'Fotoğraf deposu henüz kurulmamış: Kullanım kılavuzu › Fotoğraflar':/row-level|policy|unauthorized/i.test(r.error.message)?'Fotoğraf deposunun izinleri eksik: Kullanım kılavuzu › Fotoğraflar':'Fotoğraf yüklenemedi: '+r.error.message);break}
-  IMGURL[path]=URL.createObjectURL(blob);out.push({p:path,w,h:hh})}catch(e){toast('Fotoğraf okunamadı');break}}
- return out}
+ return {blob:await new Promise(r=>c.toBlob(r,'image/jpeg',0.8)),w,h:hh}}
+const UPLOADING=new Map(); // not id -> yüklenmekte olan fotoğraf sayısı (yalnızca bu cihazda)
+const upErr=m=>/bucket not found|not found/i.test(m)?'Fotoğraf deposu henüz kurulmamış: Kullanım kılavuzu › Fotoğraflar':/row-level|policy|unauthorized/i.test(m)?'Fotoğraf deposunun izinleri eksik: Kullanım kılavuzu › Fotoğraflar':'Fotoğraf yüklenemedi: '+m;
+function photoReady(){if(!GH){toast('Fotoğraf ekleme GitHub sürümünde (mdmelikeyilmaz.github.io/notlarim) çalışır');return false}
+ if(!sb||!USER){toast('Fotoğraf eklemek için giriş yapmalısın');showAuth(true);return false}return true}
+// Fotoğraf hemen görünür, yükleme arka planda sürer; bitince kaydedilir
+async function attachPhotos(files,opt){if(!photoReady())return;
+ const prep=[];for(const f of files){try{const {blob,w,h:hh}=await compress(f);const p=USER.id+'/'+uid()+'.jpg';IMGURL[p]=URL.createObjectURL(blob);prep.push({p,w,h:hh,blob})}catch(e){toast('Fotoğraf okunamadı')}}
+ if(!prep.length)return;
+ let it=opt.item;const isNew=!it;if(isNew){it={id:uid(),cat:opt.cat,text:opt.text||'',done:false,ts:Date.now(),img:[]};S.items.push(it)}
+ it.img=(it.img||[]).concat(prep.map(x=>({p:x.p,w:x.w,h:x.h})));UPLOADING.set(it.id,(UPLOADING.get(it.id)||0)+prep.length);render();
+ const ups=await Promise.all(prep.map(x=>sb.storage.from('notlarim').upload(x.p,x.blob,{contentType:'image/jpeg',upsert:false}).then(r=>r.error?r.error.message:null,e=>String(e&&e.message||e))));
+ const bad=prep.filter((x,i)=>ups[i]);UPLOADING.set(it.id,UPLOADING.get(it.id)-prep.length);if(UPLOADING.get(it.id)<=0)UPLOADING.delete(it.id);
+ if(bad.length){it.img=it.img.filter(x=>!bad.some(b=>b.p===x.p));toast(upErr(ups.find(Boolean)))}
+ if(isNew&&!it.img.length&&!it.text){S.items=S.items.filter(x=>x!==it);render();return}
+ if(!isNew)it.ut=Date.now();save();if(!bad.length)toast(prep.length>1?`${prep.length} fotoğraf kaydedildi`:'Fotoğraf kaydedildi')}
 async function ensureUrls(){if(!sb||!USER||urlBusy)return;const need=[...new Set(S.items.flatMap(i=>(i.img||[]).map(x=>x.p)))].filter(p=>!IMGURL[p]&&!IMGTRIED.has(p));if(!need.length)return;
- urlBusy=true;need.forEach(p=>IMGTRIED.add(p));try{const r=await sb.storage.from('notlarim').createSignedUrls(need,6*3600);if(r.data)for(const x of r.data)if(x.signedUrl&&x.path)IMGURL[x.path]=x.signedUrl}catch(e){}urlBusy=false;render()}
-$('#qph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#qt').value.trim();const img=await uploadPhotos(fs);if(!img.length)return;
- S.items.push({id:uid(),cat:'quick',text:t,done:false,ts:Date.now(),img});$('#qt').value='';save();toast('Hızlı eklenenlere kaydedildi')};
-$('#gph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const it=phTarget;phTarget=null;if(!fs.length||!it)return;const img=await uploadPhotos(fs);if(!img.length)return;
- (it.img=it.img||[]).push(...img);it.ut=Date.now();save();toast('Fotoğraf eklendi')};
-function openPhoto(it,k){const x=(it.img||[])[k];if(!x)return;pvAt={it,k};$('#pvi').src=IMGURL[x.p]||'';$('#pv').classList.add('show')}
+ urlBusy=true;let got=0;try{const r=await sb.storage.from('notlarim').createSignedUrls(need,6*3600);if(r.data)for(const x of r.data)if(x.signedUrl&&x.path){IMGURL[x.path]=x.signedUrl;got++}
+  // bulunamayanları bir daha sorma; hata olursa sonra yeniden dene
+  if(!r.error&&r.data)r.data.forEach(x=>{if(!x.signedUrl&&x.path)IMGTRIED.add(x.path)})}catch(e){}
+ urlBusy=false;if(got)render();else setTimeout(()=>{if(need.some(p=>!IMGURL[p]&&!IMGTRIED.has(p)))ensureUrls()},4000)}
+$('#qph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const t=$('#qt').value.trim();$('#qt').value='';await attachPhotos(fs,{cat:'quick',text:t})};
+$('#gph').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const it=phTarget;phTarget=null;if(!fs.length||!it)return;await attachPhotos(fs,{item:it})};
+function openPhoto(it,k){const x=(it.img||[])[k];if(!x)return;pvAt={it,k};
+ if(!IMGURL[x.p]){IMGTRIED.delete(x.p);toast('Fotoğraf getiriliyor…');ensureUrls().then(()=>{if(pvAt&&pvAt.it===it&&IMGURL[x.p])$('#pvi').src=IMGURL[x.p]})}
+ $('#pvi').src=IMGURL[x.p]||'';$('#pv').classList.add('show')}
 function closePhoto(){$('#pv').classList.remove('show');$('#pvi').removeAttribute('src');pvAt=null}
 
-// ---------- Fotoğraf düzenleyici: döndür, aynala, kırp (oran + yakınlaştır + kaydır), parlaklık/kontrast/doygunluk/sıcaklık, filtreler
-const ASPECTS=[['o','Orijinal',0],['1','Kare',1],['43','4:3',4/3],['34','3:4',3/4],['169','16:9',16/9]];
+// ---------- Fotoğraf düzenleyici: kırp (oranlı ya da serbest), döndür/aynala, ayarlar ve filtreler, kalem, marker, çıkartma, işaretli yazıyı okuma (OCR)
+const ASPECTS=[['f','Serbest',0],['o','Orijinal',0],['1','Kare',1],['43','4:3',4/3],['34','3:4',3/4],['169','16:9',16/9]];
 const FILTERS=[['n','Normal',{b:0,c:0,s:0,w:0}],['v','Canlı',{b:4,c:14,s:35,w:0}],['bw','Siyah-beyaz',{b:0,c:12,s:-100,w:0}],['sc','Sıcak',{b:3,c:5,s:10,w:28}],['so','Soğuk',{b:0,c:5,s:0,w:-28}],['sl','Soluk',{b:8,c:-22,s:-35,w:4}]];
+const PENCOL=['#e5484d','#ffd84d','#30a46c','#3e63dd','#f76b15','#8e4ec6','#111111','#ffffff'];
+const STICK=['⭐','❗','❓','❤️','✅','❌','➡️','⬅️','👍','🔥','💡','📌','⚠️','💯','🙂','😍'];
+const EMOJIF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const HINT={crop:'Fotoğrafı parmağınla sürükleyerek kadrajı kaydır.',cropf:'Çerçevenin köşelerini ya da kenarlarını sürükleyerek serbestçe kırp; içinden tutup taşı.',adj:'',pen:'Fotoğrafın üzerine parmağınla çiz.',mk:'Önemli yeri marker ile boya. “İşaretli yazıyı madde olarak ekle” boyadığın her yazıyı ayrı bir madde yapar.',st:'Bir çıkartma seç, fotoğrafta istediğin yere dokun. Eklenen çıkartmayı sürükleyerek taşı.'};
 let E=null;
 function adjPixels(ctx,W,H,a){if(!a.b&&!a.c&&!a.s&&!a.w)return;const d=ctx.getImageData(0,0,W,H),p=d.data,B=1+a.b/100,C=1+a.c/100,S=1+a.s/100,Wm=a.w*.6;
  for(let i=0;i<p.length;i+=4){let r=p[i]*B,g=p[i+1]*B,b=p[i+2]*B;r=(r-128)*C+128;g=(g-128)*C+128;b=(b-128)*C+128;const l=.299*r+.587*g+.114*b;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;p[i]=r+Wm;p[i+1]=g;p[i+2]=b-Wm}
  ctx.putImageData(d,0,0)}
 function edRotCanvas(max){const s=E.src,k=Math.min(1,max/Math.max(s.width,s.height)),w=Math.round(s.width*k),hh=Math.round(s.height*k),q=((E.rot%360)+360)%360,sw=q%180?hh:w,sh=q%180?w:hh;
- const c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d');x.translate(sw/2,sh/2);x.rotate(q*Math.PI/180);if(E.flip)x.scale(-1,1);x.drawImage(s,-w/2,-hh/2,w,hh);return c}
-function edRegion(R){const A=E.asp||R.width/R.height;let fw=R.width,fh=fw/A;if(fh>R.height){fh=R.height;fw=fh*A}const vw=fw/E.z,vh=fh/E.z;
- E.cx=Math.min(Math.max(E.cx,vw/2/R.width),1-vw/2/R.width);E.cy=Math.min(Math.max(E.cy,vh/2/R.height),1-vh/2/R.height);return{sx:E.cx*R.width-vw/2,sy:E.cy*R.height-vh/2,vw,vh}}
+ const c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d');x.translate(sw/2,sh/2);if(E.flip)x.scale(-1,1);x.rotate(q*Math.PI/180);x.drawImage(s,-w/2,-hh/2,w,hh);return c}
+function edRegion(R,disp){const RW=R.width,RH=R.height;
+ if(E.aspK==='f'){if(disp&&E.tool==='crop')return{sx:0,sy:0,vw:RW,vh:RH};const c=E.crop;return{sx:c.x*RW,sy:c.y*RH,vw:c.w*RW,vh:c.h*RH}}
+ const A=E.asp||RW/RH;let fw=RW,fh=fw/A;if(fh>RH){fh=RH;fw=fh*A}const vw=fw/E.z,vh=fh/E.z;
+ E.cx=Math.min(Math.max(E.cx,vw/2/RW),1-vw/2/RW);E.cy=Math.min(Math.max(E.cy,vh/2/RH),1-vh/2/RH);return{sx:E.cx*RW-vw/2,sy:E.cy*RH-vh/2,vw,vh}}
+function drawAnno(x,g,RW,RH,k,prev){const M=Math.max(RW,RH),X=n=>(n*RW-g.sx)*k,Y=n=>(n*RH-g.sy)*k;
+ E.anno.forEach((a,i)=>{x.save();
+  if(a.t==='pen'||a.t==='mk'){x.lineCap='round';x.lineJoin='round';x.strokeStyle=a.c;x.globalAlpha=a.t==='mk'?.4:1;x.lineWidth=Math.max(1,a.w*M*k);x.beginPath();
+   a.pts.forEach((p,j)=>j?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));if(a.pts.length===1)x.lineTo(X(a.pts[0][0])+.01,Y(a.pts[0][1]));x.stroke()}
+  else if(a.t==='st'){const s=a.s*M*k;x.font=`${s}px ${EMOJIF}`;x.textAlign='center';x.textBaseline='middle';x.fillText(a.ch,X(a.x),Y(a.y));
+   if(prev&&i===E.sel){x.setLineDash([6,5]);x.strokeStyle='#ffd84d';x.lineWidth=2;x.beginPath();x.arc(X(a.x),Y(a.y),s*.62,0,7);x.stroke()}}
+  x.restore()})}
 function edDraw(){if(!E)return;if(!E.prev||E.prevKey!==E.rot+'|'+E.flip){E.prev=edRotCanvas(1100);E.prevKey=E.rot+'|'+E.flip}
- const R=E.prev,g=edRegion(R),cv=$('#ec'),maxW=Math.min(window.innerWidth-24,720),maxH=Math.max(220,window.innerHeight*.48);let W=maxW,H=W*g.vh/g.vw;if(H>maxH){H=maxH;W=H*g.vw/g.vh}
+ const R=E.prev,g=edRegion(R,true),cv=$('#ec'),maxW=Math.min(window.innerWidth-24,720),maxH=Math.max(220,window.innerHeight*.46);let W=maxW,H=W*g.vh/g.vw;if(H>maxH){H=maxH;W=H*g.vw/g.vh}
  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=Math.round(W)+'px';cv.style.height=Math.round(H)+'px';
- const x=cv.getContext('2d');x.drawImage(R,g.sx,g.sy,g.vw,g.vh,0,0,cv.width,cv.height);adjPixels(x,cv.width,cv.height,E.adj);E.disp={W,g}}
+ const x=cv.getContext('2d'),k=cv.width/g.vw;x.drawImage(R,g.sx,g.sy,g.vw,g.vh,0,0,cv.width,cv.height);adjPixels(x,cv.width,cv.height,E.adj);drawAnno(x,g,R.width,R.height,k,true);
+ if(E.aspK==='f'&&E.tool==='crop'){const c=E.crop,X=c.x*R.width*k,Y=c.y*R.height*k,CW=c.w*R.width*k,CH=c.h*R.height*k;x.save();x.fillStyle='rgba(0,0,0,.55)';
+  x.fillRect(0,0,cv.width,Y);x.fillRect(0,Y+CH,cv.width,cv.height-Y-CH);x.fillRect(0,Y,X,CH);x.fillRect(X+CW,Y,cv.width-X-CW,CH);
+  x.strokeStyle='#fff';x.lineWidth=2*dpr;x.strokeRect(X,Y,CW,CH);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=dpr;for(let i=1;i<3;i++){x.beginPath();x.moveTo(X+CW*i/3,Y);x.lineTo(X+CW*i/3,Y+CH);x.moveTo(X,Y+CH*i/3);x.lineTo(X+CW,Y+CH*i/3);x.stroke()}
+  x.fillStyle='#ffd84d';const hs=9*dpr;[[X,Y],[X+CW,Y],[X,Y+CH],[X+CW,Y+CH]].forEach(([a,b])=>x.fillRect(a-hs,b-hs,hs*2,hs*2));x.restore()}
+ E.disp={W,H,g,RW:R.width,RH:R.height}}
 let edRaf=0;const edSoon=()=>{cancelAnimationFrame(edRaf);edRaf=requestAnimationFrame(edDraw)};
 function edSync(){$('#easp').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.k===E.aspK));$('#efil').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.k===E.fil));
- $('#ez').value=E.z;document.querySelectorAll('#ed [data-adj]').forEach(r=>{r.value=E.adj[r.dataset.adj];r.nextElementSibling.textContent=E.adj[r.dataset.adj]})}
+ $('#ezr').hidden=E.aspK==='f';$('#ez').value=E.z;document.querySelectorAll('#ed [data-adj]').forEach(r=>{r.value=E.adj[r.dataset.adj];r.nextElementSibling.textContent=E.adj[r.dataset.adj]});
+ const pane=E.tool==='pen'||E.tool==='mk'?'draw':E.tool;document.querySelectorAll('#ed .pane').forEach(p=>p.classList.toggle('on',p.dataset.p===pane));
+ document.querySelectorAll('#ed .etabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.tool===E.tool));
+ const col=E.tool==='mk'?E.mcol:E.pcol;$('#ecol').querySelectorAll('.sw2').forEach(b=>b.classList.toggle('on',b.dataset.c===col));
+ $('#ewid').value=E.tool==='mk'?E.mw:E.pw;$('#ewidv').textContent=$('#ewid').value;$('#eocr').hidden=!(E.tool==='mk'&&E.ocr);
+ $('#estk').querySelectorAll('.stk').forEach(b=>b.classList.toggle('on',b.dataset.ch===E.stCh));
+ $('#ehint').textContent=HINT[E.tool==='crop'&&E.aspK==='f'?'cropf':E.tool]||'';$('#ec').style.cursor=E.tool==='pen'||E.tool==='mk'||E.tool==='st'?'crosshair':'grab'}
 $('#easp').insertAdjacentHTML('beforeend',ASPECTS.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join(''));
 $('#efil').insertAdjacentHTML('beforeend',FILTERS.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join(''));
-$('#easp').onclick=e=>{const b=e.target.closest('.chip');if(!b||!E)return;const a=ASPECTS.find(x=>x[0]===b.dataset.k);E.aspK=a[0];E.asp=a[2];edSync();edSoon()};
+$('#ecol').insertAdjacentHTML('beforeend',PENCOL.map(c=>`<button class="sw2" data-c="${c}" style="background:${c}" aria-label="Renk"></button>`).join(''));
+$('#estk').insertAdjacentHTML('beforeend',STICK.map(c=>`<button class="stk" data-ch="${c}">${c}</button>`).join(''));
+const tPt=(f,a)=>{if(a.t==='st'){[a.x,a.y]=f(a.x,a.y)}else a.pts=a.pts.map(p=>f(p[0],p[1]))};
+function edXform(f,cropF){E.anno.forEach(a=>tPt(f,a));[E.cx,E.cy]=f(E.cx,E.cy);E.crop=cropF(E.crop)}
+$('#easp').onclick=e=>{const b=e.target.closest('.chip');if(!b||!E)return;const a=ASPECTS.find(x=>x[0]===b.dataset.k);E.aspK=a[0];E.asp=a[2];if(a[0]==='f')E.tool='crop';edSync();edSoon()};
 $('#efil').onclick=e=>{const b=e.target.closest('.chip');if(!b||!E)return;const f=FILTERS.find(x=>x[0]===b.dataset.k);E.fil=f[0];E.adj=Object.assign({},f[2]);edSync();edSoon()};
-document.querySelectorAll('#ed [data-rot]').forEach(b=>b.onclick=()=>{if(!E)return;E.rot+=+b.dataset.rot;edSoon()});
-$('#eflip').onclick=()=>{if(!E)return;E.flip=!E.flip;edSoon()};
-$('#ereset').onclick=()=>{if(!E)return;Object.assign(E,{rot:0,flip:false,z:1,cx:.5,cy:.5,fil:'n',adj:{b:0,c:0,s:0,w:0}});const a=ASPECTS.find(x=>x[0]===E.aspK0);E.aspK=a[0];E.asp=a[2];edSync();edSoon()};
+$('#ecol').onclick=e=>{const b=e.target.closest('.sw2');if(!b||!E)return;if(E.tool==='mk')E.mcol=b.dataset.c;else E.pcol=b.dataset.c;edSync()};
+$('#estk').onclick=e=>{const b=e.target.closest('.stk');if(!b||!E)return;E.stCh=b.dataset.ch;if(E.sel>=0&&E.anno[E.sel]&&E.anno[E.sel].t==='st'){edPush();E.anno[E.sel].ch=E.stCh;edSoon()}edSync()};
+document.querySelector('#ed .etabs').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b||!E)return;E.tool=b.dataset.tool;if(E.tool!=='st')E.sel=-1;edSync();edSoon()};
+$('#ewid').oninput=e=>{if(!E)return;if(E.tool==='mk')E.mw=+e.target.value;else E.pw=+e.target.value;$('#ewidv').textContent=e.target.value};
+$('#essz').oninput=e=>{if(!E)return;E.stSize=+e.target.value/100;const a=E.anno[E.sel];if(a&&a.t==='st'){a.s=E.stSize;edSoon()}};
+function edPush(){E.undo.push(JSON.stringify(E.anno));if(E.undo.length>60)E.undo.shift()}
+document.querySelectorAll('#ed [data-act2]').forEach(b=>b.onclick=()=>{if(!E)return;const k=b.dataset.act2;
+ if(k==='undo'){const u=E.undo.pop();if(u!=null){E.anno=JSON.parse(u);E.sel=-1;edSoon()}}
+ else if(k==='clear'){if(E.anno.some(a=>a.t!=='st')){edPush();E.anno=E.anno.filter(a=>a.t==='st');edSoon()}}
+ else if(k==='stdel'){if(E.sel>=0){edPush();E.anno.splice(E.sel,1);E.sel=-1;edSoon()}}
+ else if(k==='ocr')edOcr(false);else if(k==='ocrall')edOcr(true)});
+document.querySelectorAll('#ed [data-rot]').forEach(b=>b.onclick=()=>{if(!E)return;const d=+b.dataset.rot;E.rot+=E.flip?-d:d;
+ if(d>0)edXform((x,y)=>[1-y,x],c=>({x:1-(c.y+c.h),y:c.x,w:c.h,h:c.w}));else edXform((x,y)=>[y,1-x],c=>({x:c.y,y:1-(c.x+c.w),w:c.h,h:c.w}));edSoon()});
+$('#eflip').onclick=()=>{if(!E)return;E.flip=!E.flip;edXform((x,y)=>[1-x,y],c=>({x:1-(c.x+c.w),y:c.y,w:c.w,h:c.h}));edSoon()};
+$('#ereset').onclick=()=>{if(!E)return;edPush();Object.assign(E,{rot:0,flip:false,z:1,cx:.5,cy:.5,fil:'n',adj:{b:0,c:0,s:0,w:0},crop:{x:.05,y:.05,w:.9,h:.9},anno:[],sel:-1});const a=ASPECTS.find(x=>x[0]===E.aspK0);E.aspK=a[0];E.asp=a[2];edSync();edSoon()};
 $('#ez').oninput=e=>{if(!E)return;E.z=+e.target.value;edSoon()};
 document.querySelectorAll('#ed [data-adj]').forEach(r=>r.oninput=()=>{if(!E)return;E.adj[r.dataset.adj]=+r.value;E.fil='';r.nextElementSibling.textContent=r.value;edSync();edSoon()});
 {let pd=null;const cv=$('#ec');
- cv.addEventListener('pointerdown',e=>{if(!E)return;pd={x:e.clientX,y:e.clientY,cx:E.cx,cy:E.cy};cv.setPointerCapture(e.pointerId)});
- cv.addEventListener('pointermove',e=>{if(!pd||!E||!E.disp)return;const R=E.prev,s=E.disp.g.vw/E.disp.W;E.cx=pd.cx-(e.clientX-pd.x)*s/R.width;E.cy=pd.cy-(e.clientY-pd.y)*s/R.height;edSoon()});
- cv.addEventListener('pointerup',()=>pd=null);cv.addEventListener('pointercancel',()=>pd=null);
- cv.addEventListener('wheel',e=>{if(!E)return;e.preventDefault();E.z=Math.min(4,Math.max(1,E.z*(e.deltaY<0?1.08:1/1.08)));edSync();edSoon()},{passive:false});}
+ const at=e=>{const r=cv.getBoundingClientRect(),D=E.disp,g=D.g;const px=(e.clientX-r.left)/r.width*g.vw+g.sx,py=(e.clientY-r.top)/r.height*g.vh+g.sy;return{nx:px/D.RW,ny:py/D.RH,dx:e.clientX-r.left,dy:e.clientY-r.top,s:r.width/g.vw}};
+ cv.addEventListener('pointerdown',e=>{if(!E||!E.disp)return;e.preventDefault();cv.setPointerCapture(e.pointerId);const P=at(e),D=E.disp,M=Math.max(D.RW,D.RH);
+  if(E.tool==='pen'||E.tool==='mk'){edPush();const wpx=E.tool==='mk'?E.mw*2.4:E.pw;const a={t:E.tool,c:E.tool==='mk'?E.mcol:E.pcol,w:wpx/P.s/M,pts:[[P.nx,P.ny]]};E.anno.push(a);pd={m:'draw',a};edSoon();return}
+  if(E.tool==='st'){let hit=-1;E.anno.forEach((a,i)=>{if(a.t==='st'){const d=Math.hypot((a.x-P.nx)*D.RW,(a.y-P.ny)*D.RH)*P.s;if(d<a.s*M*P.s*.6+10)hit=i}});
+   edPush();if(hit<0){E.anno.push({t:'st',ch:E.stCh,x:P.nx,y:P.ny,s:E.stSize});hit=E.anno.length-1}E.sel=hit;const a=E.anno[hit];pd={m:'st',a,ox:a.x-P.nx,oy:a.y-P.ny};$('#essz').value=Math.round(a.s*100);edSoon();return}
+  if(E.tool==='crop'&&E.aspK==='f'){const c=E.crop,R2={x:c.x*D.RW*P.s,y:c.y*D.RH*P.s,w:c.w*D.RW*P.s,h:c.h*D.RH*P.s},T=26;
+   const near=(a,b)=>Math.abs(a-b)<T,l=near(P.dx,R2.x),r=near(P.dx,R2.x+R2.w),t=near(P.dy,R2.y),bm=near(P.dy,R2.y+R2.h),inside=P.dx>R2.x&&P.dx<R2.x+R2.w&&P.dy>R2.y&&P.dy<R2.y+R2.h;
+   const inY=P.dy>R2.y-T&&P.dy<R2.y+R2.h+T,inX=P.dx>R2.x-T&&P.dx<R2.x+R2.w+T;
+   const ed={l:l&&inY,r:r&&inY,t:t&&inX,b:bm&&inX};if(ed.l||ed.r||ed.t||ed.b){pd={m:'cr',ed,c0:{...c},P0:P};return}if(inside){pd={m:'cm',c0:{...c},P0:P};return}return}
+  pd={m:'pan',x:e.clientX,y:e.clientY,cx:E.cx,cy:E.cy}});
+ cv.addEventListener('pointermove',e=>{if(!pd||!E||!E.disp)return;const P=at(e);
+  if(pd.m==='draw'){const q=pd.a.pts[pd.a.pts.length-1];if(Math.hypot(P.nx-q[0],P.ny-q[1])>.0025){pd.a.pts.push([P.nx,P.ny]);edSoon()}return}
+  if(pd.m==='st'){pd.a.x=P.nx+pd.ox;pd.a.y=P.ny+pd.oy;edSoon();return}
+  if(pd.m==='cm'){const c=pd.c0;E.crop={x:Math.min(Math.max(c.x+P.nx-pd.P0.nx,0),1-c.w),y:Math.min(Math.max(c.y+P.ny-pd.P0.ny,0),1-c.h),w:c.w,h:c.h};edSoon();return}
+  if(pd.m==='cr'){const c=pd.c0,m=.04;let x0=c.x,y0=c.y,x1=c.x+c.w,y1=c.y+c.h;const nx=Math.min(Math.max(P.nx,0),1),ny=Math.min(Math.max(P.ny,0),1);
+   if(pd.ed.l)x0=Math.min(nx,x1-m);if(pd.ed.r)x1=Math.max(nx,x0+m);if(pd.ed.t)y0=Math.min(ny,y1-m);if(pd.ed.b)y1=Math.max(ny,y0+m);E.crop={x:x0,y:y0,w:x1-x0,h:y1-y0};edSoon();return}
+  if(pd.m==='pan'){const R=E.disp,s=R.g.vw/R.W;E.cx=pd.cx-(e.clientX-pd.x)*s/R.RW;E.cy=pd.cy-(e.clientY-pd.y)*s/R.RH;edSoon()}});
+ const up=()=>{pd=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{if(!E||E.aspK==='f'||E.tool!=='crop')return;e.preventDefault();E.z=Math.min(4,Math.max(1,E.z*(e.deltaY<0?1.08:1/1.08)));edSync();edSoon()},{passive:false});}
 window.addEventListener('resize',()=>{if(E)edSoon()});
 async function srcFrom(x){if(x instanceof Blob){try{return await createImageBitmap(x)}catch(e){return await loadImg(x)}}
  const r=await fetch(x);const b=await r.blob();try{return await createImageBitmap(b)}catch(e){return await loadImg(b)}}
-// editImage(kaynak, {aspect:'o'|'1'|'43'..., max}) → {canvas,w,h} ya da null (vazgeçilirse)
+// editImage(kaynak, {aspect, max, onText}) → {canvas,w,h} ya da null (vazgeçilirse). onText verilirse OCR düğmeleri görünür.
 function editImage(source,opt={}){return new Promise(async res=>{let src;try{src=await srcFrom(source)}catch(e){toast('Fotoğraf açılamadı');res(null);return}
- const a=ASPECTS.find(x=>x[0]===(opt.aspect||'o'))||ASPECTS[0];
- E={src,rot:0,flip:false,z:1,cx:.5,cy:.5,aspK:a[0],aspK0:a[0],asp:a[2],fil:'n',adj:{b:0,c:0,s:0,w:0},max:opt.max||1600,res};
- $('#ed').classList.add('show');edSync();edDraw()})}
-function edFinish(ok){if(!E)return;const D=E;E=null;$('#ed').classList.remove('show');
- if(!ok){D.res(null);return}
- const R=(()=>{E=D;const c=edRotCanvas(Math.max(D.src.width,D.src.height));E=null;return c})();
- E=D;const g=edRegion(R);E=null;const k=Math.min(1,D.max/Math.max(g.vw,g.vh)),W=Math.max(1,Math.round(g.vw*k)),H=Math.max(1,Math.round(g.vh*k));
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(R,g.sx,g.sy,g.vw,g.vh,0,0,W,H);adjPixels(x,W,H,D.adj);D.res({canvas:c,w:W,h:H})}
+ const a=ASPECTS.find(x=>x[0]===(opt.aspect||'o'))||ASPECTS[1];
+ E={src,rot:0,flip:false,z:1,cx:.5,cy:.5,aspK:a[0],aspK0:a[0],asp:a[2],crop:{x:.05,y:.05,w:.9,h:.9},fil:'n',adj:{b:0,c:0,s:0,w:0},anno:[],undo:[],sel:-1,
+  tool:opt.tool||'crop',pcol:'#e5484d',mcol:'#ffd84d',pw:5,mw:8,stCh:'⭐',stSize:.14,max:opt.max||1600,ocr:opt.onText||null,res};
+ $('#essz').value=14;$('#ed').classList.add('show');edSync();edDraw()})}
+function edFinish(ok){if(!E)return;const D=E;
+ if(!ok){E=null;$('#ed').classList.remove('show');D.res(null);return}
+ const R=edRotCanvas(Math.max(D.src.width,D.src.height)),g=edRegion(R,false),k=Math.min(1,D.max/Math.max(g.vw,g.vh)),W=Math.max(1,Math.round(g.vw*k)),H=Math.max(1,Math.round(g.vh*k));
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(R,g.sx,g.sy,g.vw,g.vh,0,0,W,H);adjPixels(x,W,H,D.adj);drawAnno(x,g,R.width,R.height,W/g.vw,false);
+ E=null;$('#ed').classList.remove('show');D.res({canvas:c,w:W,h:H})}
 $('#ecancel').onclick=()=>edFinish(false);$('#esave').onclick=()=>edFinish(true);
+// ---- OCR (Tesseract, uygulamanın kendi dosyalarından; Türkçe + İngilizce)
+let ocrW=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function ocrWorker(){if(ocrW)return ocrW;if(!window.Tesseract)await loadScript('vendor/tesseract.min.js');
+ const base=new URL('vendor/',location.href).href;
+ ocrW=await Tesseract.createWorker(['tur','eng'],1,{workerPath:base+'worker.min.js',corePath:base+'core',langPath:base+'lang',gzip:true,cacheMethod:'write'});return ocrW}
+function strokeBoxes(R){const M=Math.max(R.width,R.height),bx=[];
+ E.anno.filter(a=>a.t==='mk').forEach(a=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;a.pts.forEach(([x,y])=>{x0=Math.min(x0,x*R.width);x1=Math.max(x1,x*R.width);y0=Math.min(y0,y*R.height);y1=Math.max(y1,y*R.height)});
+  const pad=a.w*M*.6+4;bx.push({x0:x0-pad,y0:y0-pad,x1:x1+pad,y1:y1+pad})});
+ // birbirine değen/çok yakın işaretleri tek madde yap
+ for(let ch=true;ch;){ch=false;for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const A=bx[i],B=bx[j],gap=Math.min(A.y1-A.y0,B.y1-B.y0)*.35;
+  if(A.x0<B.x1+gap&&B.x0<A.x1+gap&&A.y0<B.y1+gap&&B.y0<A.y1+gap){A.x0=Math.min(A.x0,B.x0);A.y0=Math.min(A.y0,B.y0);A.x1=Math.max(A.x1,B.x1);A.y1=Math.max(A.y1,B.y1);bx.splice(j,1);ch=true;break}}}
+ bx.sort((a,b)=>Math.abs(a.y0-b.y0)>20?a.y0-b.y0:a.x0-b.x0);
+ return bx.map(b=>({x0:Math.max(0,b.x0),y0:Math.max(0,b.y0),x1:Math.min(R.width,b.x1),y1:Math.min(R.height,b.y1)})).filter(b=>b.x1-b.x0>8&&b.y1-b.y0>8)}
+function cropFor(R,b){const w=b.x1-b.x0,h=b.y1-b.y0,s=Math.min(4,Math.max(1,90/h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+ const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(R,b.x0,b.y0,w,h,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const l=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=l}x.putImageData(d,0,0);return c}
+const cleanOcr=t=>t.replace(/\s*\n\s*/g,' ').replace(/[|_~]{2,}/g,' ').replace(/\s{2,}/g,' ').trim();
+async function edOcr(all){if(!E||!E.ocr)return;const D=E,R=edRotCanvas(Math.max(D.src.width,D.src.height));
+ let boxes=all?[{x0:0,y0:0,x1:R.width,y1:R.height}]:strokeBoxes(R);
+ if(!boxes.length){toast('Önce Marker ile okunacak yazının üstünü boya');return}
+ $('#ehint').textContent='Yazı okunuyor… (ilk seferde okuma dosyaları indirildiği için biraz sürebilir)';
+ let w;try{w=await ocrWorker()}catch(e){$('#ehint').textContent='Yazı okuma yüklenemedi. İnternet bağlantını kontrol et.';return}
+ const out=[];for(const b of boxes){try{const r=await w.recognize(cropFor(R,b));const t=all?r.data.text.trim():cleanOcr(r.data.text);if(t)out.push(t)}catch(e){}}
+ if(E!==D)return;
+ if(!out.length){$('#ehint').textContent='Yazı okunamadı. İşareti yazının tamamını kapsayacak şekilde boyayıp yeniden dene.';return}
+ const L=all?[out[0].replace(/\n{2,}/g,'\n')]:out;
+ D.ocr(L);$('#ehint').textContent=`${L.length} madde eklendi: `+L.map(s=>'“'+(s.length>40?s.slice(0,40)+'…':s)+'”').join(', ');toast(`${L.length} madde eklendi`)}
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
-async function editNotePhoto(it,k){const x=(it.img||[])[k];if(!x)return;const url=IMGURL[x.p];if(!url){toast('Fotoğraf henüz yüklenmedi');return}
- const out=await editImage(url,{aspect:'o',max:1600});if(!out)return;
+async function editNotePhoto(it,k){const x=(it.img||[])[k];if(!x)return;if(!IMGURL[x.p]){IMGTRIED.delete(x.p);await ensureUrls()}const url=IMGURL[x.p];if(!url){toast('Fotoğraf getirilemedi; internet bağlantını kontrol edip yeniden dene');return}
+ const out=await editImage(url,{aspect:'o',max:1600,onText:L=>{const at=S.items.indexOf(it);const news=L.map((t,j)=>({id:uid(),cat:it.cat,text:t,done:false,ts:Date.now()+j}));S.items.splice(at+1,0,...news);save()}});if(!out)return;
  if(!GH||!sb||!USER){toast('Fotoğraf düzenlemek için giriş yapmalısın');return}
- const blob=await toBlob(out.canvas),path=USER.id+'/'+uid()+'.jpg';toast('Kaydediliyor…');
- const r=await sb.storage.from('notlarim').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(r.error){toast('Kaydedilemedi: '+r.error.message);return}
- IMGURL[path]=URL.createObjectURL(blob);it.img[k]={p:path,w:out.w,h:out.h};it.ut=Date.now();save();toast('Fotoğraf düzenlendi');
+ const blob=await toBlob(out.canvas),path=USER.id+'/'+uid()+'.jpg';IMGURL[path]=URL.createObjectURL(blob);
+ const old=it.img[k];it.img[k]={p:path,w:out.w,h:out.h};UPLOADING.set(it.id,(UPLOADING.get(it.id)||0)+1);render();
+ const r=await sb.storage.from('notlarim').upload(path,blob,{contentType:'image/jpeg',upsert:false});UPLOADING.set(it.id,UPLOADING.get(it.id)-1);if(UPLOADING.get(it.id)<=0)UPLOADING.delete(it.id);
+ if(r.error){const i2=it.img.findIndex(y=>y.p===path);if(i2>=0)it.img[i2]=old;render();toast('Kaydedilemedi: '+r.error.message);return}
+ it.ut=Date.now();save();toast('Fotoğraf düzenlendi');
  sb.storage.from('notlarim').remove([x.p]).catch(()=>{})}
 
 // ---------- Şifreler: ana şifreyle cihazda şifrelenir (AES-GCM); sunucuya yalnızca şifreli hâli gider
@@ -770,7 +894,7 @@ async function sbSave(){const row=()=>({user_id:USER.id,id:'notlarim',kind,data:
 async function sbPull(){const r=await sb.from('halka_items').select('data').eq('id','notlarim').maybeSingle();if(r.error)throw r.error;return r.data&&r.data.data}
 function sbUser(u){if((u&&u.id)===(USER&&USER.id))return;USER=u;
  if(!USER){R.save=R.pull=null;ready=false;setSync('Giriş yapılmadı · notlar bu cihazda');$('#login').hidden=false;return}
- $('#login').hidden=true;showAuth(false);R.save=sbSave;R.pull=sbPull;setSync('Eşitleniyor…');pull();
+ $('#login').hidden=true;showAuth(false);R.save=sbSave;R.pull=sbPull;setSync('Eşitleniyor…');pull().then(()=>{IMGTRIED.clear();ensureUrls()});
  if(chan)sb.removeChannel(chan);
  chan=sb.channel('notlarim-'+USER.id).on('postgres_changes',{event:'*',schema:'public',table:'halka_items',filter:'user_id=eq.'+USER.id},p=>{const d=p.new&&p.new.id==='notlarim'&&p.new.data;if(d&&d.by!==me)applyData(d)}).subscribe()}
 async function bootGH(){
