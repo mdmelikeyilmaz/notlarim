@@ -546,7 +546,8 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 11:48',t:'(Ekran görüntüsü: iPhone Notlar sayfası) Fotoğrafı çeker çekmez düzenleyebileyim, fotoğraf netleyebileyim, alt kategorinin ana kategoriden farklı olduğu belli olsun, bir notun üzerine bastığımda görseldeki gibi bir sayfa açılsın eklediğim notları sadece madde madde değil de bu sayfaya yazılmış not veya yapıştırılmış fotoğraf olarak bütün halinde görüp düzenleyebileyim'},
  {d:'5 Aralık 2026 · 11:48',t:'Notun üzerine tıkladığımda not açılsın yani'},
  {d:'5 Aralık 2026 · 11:56',t:'Kategorilerin sıralamasını istediğim gibi değiştirebileyim bazı kategorileri sabitleyebileyim'},
- {d:'5 Aralık 2026 · 12:01',t:'Benzer şekilde alt kategorilerde sıralayabilir'}
+ {d:'5 Aralık 2026 · 12:01',t:'Benzer şekilde alt kategorilerde sıralayabilir'},
+ {d:'5 Aralık 2026 · 12:04',t:'Yenileme çok uzun sürüyor'}
 ];
 const GUIDE=`<div class="doc">
 <h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda sağ alttaki sarı + düğmesini kullan.</p>
@@ -576,7 +577,7 @@ create policy "notlarim foto sil" on storage.objects for delete to authenticated
 <h2>Kenar çubuğunda sıralama</h2><p>Kategori adının solundaki noktalı tutamağı basılı tutup yukarı ya da aşağı sürükle. Bir kategori yalnızca kendi düzeyindekilerle yer değiştirir.</p>
 <h2>Geri dönmek ve yenilemek</h2><p>Ekranı soldan sağa kaydırınca bir önceki sayfaya dönersin; açık bir pencere ya da hızlı not kutusu varsa önce o kapanır. Ana ekrana eklenmiş uygulamada ekranın her yerinden kaydırabilirsin; Safari'de ise tarayıcının kendi geri kaydırması aynı işi yapar. Sayfanın en üstündeyken aşağı doğru çekip bırakınca uygulama yenilenir.</p>
 <h2>Arama</h2><p>Kenar çubuğundaki arama kutusu bütün notlarda arar.</p>
-<h2>Yenile ve eşitleme</h2><p>Halka'daki hesabınla giriş yaptığında notlar telefon ve bilgisayarda aynıdır. Diğer cihazdaki değişiklikler çoğunlukla kendiliğinden gelir; gelmezse ya da uygulama güncellendiyse üstteki <b>Yenile</b> düğmesine bas.</p>
+<h2>Yenile ve eşitleme</h2><p>Halka'daki hesabınla giriş yaptığında notlar telefon ve bilgisayarda aynıdır. Diğer cihazdaki değişiklikler çoğunlukla kendiliğinden gelir; gelmezse üstteki <b>Yenile</b> düğmesine bas. Yenile önce yalnızca notları çeker; uygulamanın yeni bir sürümü varsa onu da yükler. Uygulama açılırken yeni sürüm hazırsa altta <b>Güncelle</b> düğmesi çıkar.</p>
 <h2>Telefon ana ekranı</h2><p>Bağlantıyı Safari'de aç, Paylaş › Ana Ekrana Ekle. Not kağıdı simgesiyle, ayrı bir uygulama gibi açılır.</p><h2>Giriş ve şifre</h2><p>Halka'daki hesabınla girersin. Şifreni unuttuysan giriş ekranında <b>Şifremi unuttum</b>'a bas; e-postana gelen bağlantıya dokunup yeni şifreni belirle. Yeni şifre Halka'da da geçerli olur.</p><h2>Yedek</h2><p>Yedek sayfasından bütün notlarını kopyalayıp başka bir yere taşıyabilir, gerekirse geri yükleyebilirsin.</p></div>`;
 const SQLTXT='insert into storage.buckets (id, name, public) values (\'notlarim\', \'notlarim\', false) on conflict (id) do nothing;\ncreate policy "notlarim foto oku" on storage.objects for select to authenticated using (bucket_id = \'notlarim\' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy "notlarim foto ekle" on storage.objects for insert to authenticated with check (bucket_id = \'notlarim\' and (storage.foldername(name))[1] = auth.uid()::text);\ncreate policy "notlarim foto sil" on storage.objects for delete to authenticated using (bucket_id = \'notlarim\' and (storage.foldername(name))[1] = auth.uid()::text);';
 const SRC0='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
@@ -667,11 +668,20 @@ $('#scrim').onclick=closeSide;
 $('#q').oninput=e=>{q=e.target.value.trim();render()};
 
 function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').focus(),30)}
-async function refresh(btn){btn.classList.add('spin');
- try{await pull()}catch(e){}
- try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
- try{localStorage.setItem('notlarim-reload',Date.now())}catch(e){}
- try{location.reload()}catch(e){btn.classList.remove('spin');toast('Yenilendi')}}
+// Yenile: önce notları çeker (hızlı). Uygulamanın yeni sürümü varsa yalnızca o zaman sayfayı yeniden yükler.
+const APPVER='20';
+async function newerVersion(){if(!GH)return false;try{const r=await Promise.race([fetch('version.txt?t='+Date.now(),{cache:'no-store'}),new Promise((_,no)=>setTimeout(()=>no(),4000))]);if(!r.ok)return false;const v=(await r.text()).trim();return !!v&&v!==APPVER}catch(e){return false}}
+function updateNow(){try{localStorage.setItem('notlarim-reload',Date.now());sessionStorage.setItem('notlarim-cur',cur||'')}catch(e){}
+ (async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())})()}
+let refreshing=false;
+async function refresh(btn){if(refreshing)return;refreshing=true;btn&&btn.classList.add('spin');
+ const [nv]=await Promise.all([newerVersion(),Promise.race([pull().catch(()=>{}),new Promise(r=>setTimeout(r,6000))])]);
+ if(nv){toast('Yeni sürüm yükleniyor…');updateNow();return}
+ IMGTRIED.clear();ensureUrls();render();refreshing=false;btn&&btn.classList.remove('spin');try{gReset();ptr.classList.remove('spin')}catch(e){}toast('Güncel')}
+// açılışta: adres temizliği ve sessiz sürüm kontrolü
+if(/[?&]fresh=/.test(location.search)){try{history.replaceState(history.state,'',location.pathname)}catch(e){}}
+setTimeout(async()=>{if(await newerVersion())toast2('Uygulamanın yeni sürümü hazır','Güncelle',updateNow)},2500);
+function toast2(msg,btnTxt,fn){$('#tmsg').textContent=msg;const u=$('#tundo');u.style.display='';u.textContent=btnTxt;const old=u.onclick;u.onclick=()=>{u.onclick=old;u.textContent='Geri al';$('#toast').classList.remove('show');fn()};$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('show');u.onclick=old;u.textContent='Geri al'},12000)}
 function saveQuick(){const t=$('#qt').value.trim();if(!t)return false;S.items.push({id:uid(),cat:'quick',text:t,done:false,ts:Date.now()});$('#qt').value='';save();return true}
 $('#qt').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(saveQuick()){toast('Hızlı eklenenlere kaydedildi');showQuick()}}};
 
@@ -1243,7 +1253,8 @@ document.addEventListener('touchcancel',()=>{g=null;gReset()},{passive:true});
 
 // Hızlı not kutusu yalnızca uygulamaya ilk girişte açılır; yenileyince ya da sayfalar arasında gezerken açılmaz
 // "İlk giriş" sayılmayan durumlar: yenileme, aynı oturumda yeniden yükleme, son 1 dakika içinde kullanılmış olması
-const hs=history.state;const now=Date.now();
+let hs=history.state;const now=Date.now();
+try{const sc=sessionStorage.getItem('notlarim-cur');if(sc!==null){sessionStorage.removeItem('notlarim-cur');if(!hs)hs={cur:sc||null,d:0,seen:1}}}catch(e){}
 const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
 let fresh=true;
 try{if(sessionStorage.getItem('notlarim-open'))fresh=false;sessionStorage.setItem('notlarim-open','1')}catch(e){}
