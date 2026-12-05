@@ -413,6 +413,7 @@ html,body{overscroll-behavior-y:contain}
  aside.open{transform:none}
  #scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:14}
  .ham{display:grid}.qtop{display:inline-flex!important}
+ body.home .fab{display:grid}body.home .qtop{display:none!important}body.home .rf{margin-left:auto}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .grid.sm{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -436,6 +437,7 @@ html,body{overscroll-behavior-y:contain}
 </div>
 
 
+<button class="fab" data-act="quick" aria-label="Hızlı not"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <div class="ov" id="quick">
  <div class="note" role="dialog" aria-label="Hızlı not">
   <textarea id="qt" placeholder="Hızlı not…"></textarea>
@@ -657,10 +659,11 @@ const PROMPTS=[
  {d:'5 Aralık 2026 · 12:51',t:'Devam et'},
  {d:'5 Aralık 2026 · 12:52',t:'Sol Sidebarda kategori ve alt kategoriler açılır kapanır olsun tıklayınca alt kategorileri görebileyim'},
  {d:'5 Aralık 2026 · 12:53',t:'Ekle seçeneği başlığın yanında olsun'},
- {d:'5 Aralık 2026 · 13:26',t:'Marker ları kullanmak için fotoğrafı yakınlaştırabileyim, hızlı ekle butonu yukarı taşınsın not ekle butonu dolgulu görünsün'}
+ {d:'5 Aralık 2026 · 13:26',t:'Marker ları kullanmak için fotoğrafı yakınlaştırabileyim, hızlı ekle butonu yukarı taşınsın not ekle butonu dolgulu görünsün'},
+ {d:'5 Aralık 2026 · 13:30',t:'Kategoriler sayfasını ana sayfa yap ve hızlı not butonunu bu sayfada önceki gibi sağ altta yap'}
 ];
 const GUIDE=`<div class="doc">
-<h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini ya da telefonda üstteki sarı <b>+ Hızlı not</b> düğmesini kullan.</p>
+<h2>Hızlı not</h2><p>Uygulamaya ilk girdiğinde hızlı not kutusu açılır; sayfalar arasında gezerken ya da yenilerken yeniden açılmaz. Yaz, <b>Kaydet</b>'e bas ya da doğrudan çarpıyla çık; yazdığın kaydedilir ve kategoriler ekranı açılır. Bilgisayarda Ctrl+Enter da kaydeder. Kutuyu sonra yeniden açmak için kenar çubuğundaki <b>Hızlı not</b> düğmesini kullan; telefonda ana sayfada (Kategoriler) sağ alttaki sarı + düğmesi, diğer sayfalarda üstteki sarı <b>+ Hızlı not</b> düğmesi vardır.</p>
 <h2>Hızlı eklenenler</h2><p>Hızlı yazdığın her not burada ayrı bir kart olarak, tarihiyle durur. ➜ ile notu Kitaplar, Filmler gibi bir kategoriye taşıyabilirsin.</p>
 <h2>Kategoriler ve alt kategoriler</h2><p>Kategoriler kutucuk olarak görünür. Bir kategoriye girip <b>+ Alt kategori</b> ile içine yenisini açabilirsin (ör. Spor › Bacak günü). Sağ üstteki ⋯ menüsünden ad ve renk değiştirir, tamamlananları temizler ya da kategoriyi silersin.</p>
 <h2>Maddeler</h2><ul><li>Üstteki kutuya yazıp <b>Ekle</b>'ye bas.</li><li>Web adresi yazarsan tıklanabilir bağlantı olur.</li><li>Yuvarlak kutuya basınca madde tamamlandı olarak çizilir (okundu, izlendi).</li><li>↑ ↓ ile sırayı değiştir; egzersiz sırası için kullanışlı.</li><li>⋯ menüsünden düzenle, taşı ya da sil. Silince birkaç saniye <b>Geri al</b> görünür.</li></ul>
@@ -744,7 +747,7 @@ function crumbsHTML(anc){const home=`<a data-open="" class="home" title="Kategor
  if(anc.length<=2)return home+anc.map(x=>sep+a(x)).join('');
  CRMID=anc.slice(0,-1);return home+sep+`<button class="cmore" data-act="crumbmore" aria-label="Üst kategoriler">…</button>`+sep+a(anc[anc.length-1])}
 function render(){
- if(ensureSifre())setTimeout(save,0);applyUI();renderTree();if(NP){$('#npe').setAttribute('style',fmtStyle(NP.it.fmt));npMeta();npFillUrls()}
+ if(ensureSifre())setTimeout(save,0);applyUI();document.body.classList.toggle('home',!cur&&!q);renderTree();if(NP){$('#npe').setAttribute('style',fmtStyle(NP.it.fmt));npMeta();npFillUrls()}
  const v=$('#view'),cr=$('#crumbs');
  if(!q&&cur&&cur.startsWith('p:')){renderPage(v,cr);return}
  if(q){const ql=q.toLocaleLowerCase('tr');const r=S.items.filter(i=>!(isSecret(i.cat)&&!i.sec)&&i.text.toLocaleLowerCase('tr').includes(ql));
@@ -788,7 +791,7 @@ $('#q').oninput=e=>{q=e.target.value.trim();render()};
 
 function showQuick(){$('#quick').classList.add('show');setTimeout(()=>$('#qt').focus(),30)}
 // Yenile: önce notları çeker (hızlı). Uygulamanın yeni sürümü varsa yalnızca o zaman sayfayı yeniden yükler.
-const APPVER='31';
+const APPVER='32';
 async function newerVersion(){if(!GH)return false;try{const r=await Promise.race([fetch('version.txt?t='+Date.now(),{cache:'no-store'}),new Promise((_,no)=>setTimeout(()=>no(),4000))]);if(!r.ok)return false;const v=(await r.text()).trim();return !!v&&v!==APPVER}catch(e){return false}}
 function updateNow(){try{localStorage.setItem('notlarim-reload',Date.now());sessionStorage.setItem('notlarim-cur',cur||'')}catch(e){}
  (async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.update()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())})()}
